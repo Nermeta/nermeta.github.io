@@ -4,7 +4,7 @@
     "patterns": ["\\ball\\b", "show all", "reset", "everything"],
     "pages": ["/learning-logs/"],
     "action": { "type": "filter_tree", "params": { "status": "all" } },
-    "chip": "Show all paths",
+    "chip": "Show the whole garden",
     "image": null
   },
   {
@@ -137,11 +137,11 @@
   },
   {
     "id": "nav-chronicles",
-    "patterns": ["\\bchronicles\\b", "learning.?logs?", "skill.?tree"],
+    "patterns": ["\\bchronicles\\b", "learning.?logs?", "skill.?tree", "\\bgarden\\b"],
     "pages": ["*"],
     "excludePages": ["/learning-logs/"],
     "action": { "type": "navigate_to", "params": { "url": "/learning-logs/" } },
-    "home_message": "Here's a peek at the [Chronicles](/learning-logs/) — Wynter's skill tree tracking everything she's learning, organized by domain and status.",
+    "home_message": "Here's a peek at the [Chronicles](/learning-logs/) — a garden of everything Wynter is learning. Every study session grows a leaf, and finished skills bloom.",
     "collection": "learning-logs",
     "collection_filter": { "status": "in-progress" },
     "collection_limit": 4,
