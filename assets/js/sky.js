@@ -1,5 +1,6 @@
-/* The night sky behind every page: real stars and constellations, as seen looking up around 10 pm this month
-   from the northern half of the world. chat.js loads this after the page has finished, and it is drawn once.
+/* The night sky behind every page: real stars and constellations, as they stand right now by the visitor's clock,
+   seen from the northern half of the world. chat.js loads this after the page has finished. The sky drifts as slowly
+   as the real one, so it is only redrawn every 10 seconds.
    Star data: d3-celestial, copyright (c) 2015 Olaf Frohn, BSD license. Licence text: scripts/d3-celestial-LICENSE.txt. Packed by scripts/build-sky.js. */
 (() => {
   /* data */
@@ -17,21 +18,25 @@
   }
   const lines = LINES.split(' ').map(l => l.match(/../g).map(c => stars[number(c, 0, 2)]));
 
-  // The part of the sky that is high up at 10 pm (the sun's place, plus 10 hours): it moves on about 30 degrees a month
-  const now = new Date(), day = (now - new Date(now.getFullYear(), 0, 1)) / 864e5;
-  const RA0 = ((day + 286) / 365.25 * 360 + 150) % 360 * RAD, DEC0 = 14 * RAD;
+  // The part of the sky that is highest right now: a full turn a day, plus about 30 degrees a month
+  const DEC0 = 14 * RAD;
+  const overhead = now => {
+    const day = (now - new Date(now.getFullYear(), 0, 1)) / 864e5, hour = now.getHours() + now.getMinutes() / 60 + now.getSeconds() / 3600;
+    return ((day + 286) / 365.25 * 360 + hour * 15 + 180) % 360 * RAD;
+  };
 
   const twinkles = document.createElement('div');
   twinkles.id = 'twinkles'; twinkles.setAttribute('aria-hidden', 'true');
   canvas.after(twinkles);
 
   let width = 0, height = 0;
+  const glows = new Map();
   function draw() {
     const w = canvas.clientWidth, h = canvas.clientHeight;
-    if (w === width && h === height) return;
-    width = w; height = h;
+    const RA0 = overhead(new Date());
     const ratio = Math.min(devicePixelRatio || 1, 2), ctx = canvas.getContext('2d');
-    canvas.width = w * ratio; canvas.height = h * ratio; ctx.scale(ratio, ratio);
+    if (w !== width || h !== height) { width = w; height = h; canvas.width = w * ratio; canvas.height = h * ratio; }
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0); ctx.clearRect(0, 0, w, h);
     // About 68 degrees of sky across the shorter side, so a phone still shows whole constellations
     const scale = Math.min(w, h) / (4 * Math.tan(68 / 4 * RAD));
     for (const s of stars) {
@@ -57,13 +62,20 @@
       ctx.beginPath(); ctx.arc(s.x, s.y, r, 0, 7); ctx.fill();
       if (bright.length < 14) bright.push(s); // stars are stored brightest first
     }
-    twinkles.replaceChildren(...bright.map((s, i) => {
-      const t = document.createElement('i');
-      t.style.cssText = `left:${s.x.toFixed(1)}px;top:${s.y.toFixed(1)}px;animation-duration:${4 + i % 5}s;animation-delay:-${i * 1.7}s`;
-      return t;
-    }));
+    for (const [s, t] of glows) if (!bright.includes(s)) { t.remove(); glows.delete(s); }
+    for (const s of bright) {
+      let t = glows.get(s);
+      if (!t) {
+        const i = stars.indexOf(s);
+        t = document.createElement('i'); t.style.animationDuration = `${4 + i % 5}s`; t.style.animationDelay = `-${i * 1.7 % 9}s`;
+        glows.set(s, t); twinkles.append(t);
+      }
+      t.style.left = s.x.toFixed(1) + 'px'; t.style.top = s.y.toFixed(1) + 'px';
+    }
   }
   draw();
   canvas.classList.add('is-ready'); twinkles.classList.add('is-ready');
-  addEventListener('resize', draw, { passive: true });
+  addEventListener('resize', () => { if (canvas.clientWidth !== width || canvas.clientHeight !== height) draw(); }, { passive: true });
+  setInterval(() => { if (!document.hidden) draw(); }, 10000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) draw(); });
 })();
