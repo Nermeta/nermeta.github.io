@@ -76,8 +76,7 @@
     for (const s of bright) {
       let t = glows.get(s);
       if (!t) {
-        const i = stars.indexOf(s);
-        t = document.createElement('i'); t.style.animationDuration = `${4 + i % 5}s`; t.style.animationDelay = `-${i * 1.7 % 9}s`;
+        t = document.createElement('i');
         glows.set(s, t); twinkles.append(t);
       }
       t.style.left = s.x.toFixed(1) + 'px'; t.style.top = s.y.toFixed(1) + 'px';
@@ -88,4 +87,20 @@
   addEventListener('resize', () => { if (canvas.clientWidth !== width || canvas.clientHeight !== height) draw(); }, { passive: true });
   setInterval(() => { if (!document.hidden) draw(); }, 10000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) draw(); });
+
+  // Twinkling: one bright star changes a little, about once a second
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) setInterval(() => {
+    const t = twinkles.children[Math.floor(Math.random() * twinkles.children.length)];
+    if (t && !document.hidden) t.style.opacity = (.15 + Math.random() * .75).toFixed(2);
+  }, 900);
+
+  // Everything that moves for decoration settles after 6 quiet seconds, and wakes when the page is used
+  let timer;
+  const wake = () => {
+    document.documentElement.classList.remove('is-resting');
+    clearTimeout(timer);
+    timer = setTimeout(() => document.documentElement.classList.add('is-resting'), 6000);
+  };
+  for (const e of ['pointermove', 'pointerdown', 'keydown', 'scroll']) addEventListener(e, wake, { passive: true });
+  wake();
 })();
