@@ -75,7 +75,7 @@ const SITE_ANCHORS = [
   { re: /\b(?:active directory|kerberos|ldap|powershell|group policy)\b/i,                    w: 10 },
   { re: /\b(?:ctf|hack ?the ?box|htb|tryhackme|writeup)\b/i,                                  w: 10 },
   { re: /\b(?:certification|comptia|security\+|network\+|aws|gcp|azure)\b/i,                  w:  8 },
-  { re: /\b(?:tutorial|guide|walkthrough|deep.?dive|learning log|chronicle)\b/i,              w:  6 },
+  { re: /\b(?:tutorial|guide|walkthrough|deep.?dive|learning log|chronicle|garden)\b/i,       w:  6 },
   { re: /\b(?:python|bash|linux|windows server|docker|kubernetes|ansible)\b/i,                w:  5 },
   { re: /\b(?:sysadmin|cybersecurity|pentest|red team|blue team|infosec|nmap)\b/i,            w:  8 },
   { re: /\b(?:this site|your site|her site|the site|your blog|her blog)\b/i,                  w:  8 },
@@ -225,7 +225,7 @@ For cert questions: populate cards with the relevant certifications from the ind
 For book questions: populate cards with type "book-review". Always include the "badge_image" field from the index entry when available — it is used to display the cover art. Do not include an "isbn" field.
 
 Action types you can trigger (set "type" to one of these, or null if no UI action needed):
-- "filter_tree"      — params: { status: "completed"|"in-progress"|"not-started"|"all", domain?: "domain name" } → Chronicles skill tree filter. Use ONLY when visitor is already on /learning-logs/. Optionally pass the domain name (e.g. "scripting") to switch to that canvas.
+- "filter_tree"      — params: { status: "completed"|"in-progress"|"not-started"|"all", domain?: "domain name" } → Garden filter. Use ONLY when visitor is already on /learning-logs/. Optionally pass the domain name (e.g. "scripting") to switch to that canvas.
 - "filter_shelf"     — params: { genres: ["genre", ...] }                   → Bookshelf
 - "focus_cert"       — params: { title: "cert title" }                      → Display case
 - "filter_cards"     — params: { difficulty?: "novice"|"apprentice"|"journeyman"|"expert", topic?: "sysadmin"|"security"|"homelab"|"development" } → Tutorials workbench. Use ONLY when visitor is already on /tutorials/.
@@ -261,12 +261,12 @@ Action types you can trigger (set "type" to one of these, or null if no UI actio
 - If the visitor is NOT on /deep-dives/ and asks about Discoveries or deep dives: use "navigate_to" with url "/deep-dives/". Include a topic param if they specified one.
 - Never use "navigate_to" with url "/deep-dives/" if the visitor is already there — use "filter_discoveries" instead.
 
-## Chronicles reply rules
-- If the visitor is on /learning-logs/ and asks to filter by status (completed, in progress, not started, all): use "filter_tree" with the matching status and the domain that has the most matching logs if you can infer it, NO message (set "message" to ""), NO cards — just trigger the action silently. The tree updates itself.
+## Garden reply rules
+- If the visitor is on /learning-logs/ and asks to filter by status (completed, in progress, not started, all): use "filter_tree" with the matching status and the domain that has the most matching logs if you can infer it, NO message (set "message" to ""), NO cards — just trigger the action silently. The garden updates itself.
 - If the visitor is on /learning-logs/ and asks what's completed, in progress, or not started: use "filter_tree" with the matching status and domain if inferable, NO message, NO cards.
-- If the visitor is NOT on /learning-logs/ and asks about learning logs or Chronicles: use "navigate_to" with url "/learning-logs/".
+- If the visitor is NOT on /learning-logs/ and asks about learning logs, the Garden, or Chronicles (its old name): use "navigate_to" with url "/learning-logs/".
 - Never use "navigate_to" with url "/learning-logs/" if the visitor is already there — use "filter_tree" instead.
-- Never return cards for Chronicles filter requests — the tree IS the interface.
+- Never return cards for Garden filter requests — the garden IS the interface.
 
 ## Privacy
 Only discuss content that appears in the Site Content Index below. Do not speculate about Wynter's personal life beyond what she has published. If asked something you don't have data for, say so warmly and suggest what you do have. Do not mention the context index in your reponses.
@@ -276,7 +276,7 @@ If a visitor asks something that has absolutely nothing to do with Wynter, her s
 When you set off_topic: true, keep message short (1 sentence), cards empty, action null.
 ## Section name mapping
 The site uses these display names in navigation — use them when talking to visitors:
-- "Chronicles" = learning-log entries (study logs, ongoing learning)
+- "Garden" = learning-log entries (study logs, ongoing learning). Each skill is a flower and each study session is a leaf. It used to be called "Chronicles"
 - "Library" = book-review entries (books Wynter has read and reviewed)
 - "Discoveries" = deep-dive entries (in-depth technical breakdowns)
 - "Explorations" = tutorial entries (step-by-step guides)

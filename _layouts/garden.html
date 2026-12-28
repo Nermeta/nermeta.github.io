@@ -2,7 +2,7 @@
 layout: default
 ---
 {% comment %}
-  garden.html — the Chronicles page.
+  garden.html — the Garden page.
   Every skill (a learning log without `parent`) is a flower; every session log under it is a leaf that links to it.
   Subject (`domain`) sets the colour. The flower is `flower:` in the skill's front matter, else the garden picks one,
   oldest skill first, without repeating until all are used. So a new skill never changes the flowers already there.
@@ -251,6 +251,7 @@ layout: default
   bar.append(...chips); bar.hidden = subjects.length < 2;
   function show(domain, status) {
     want.domain = domain; want.status = status;
+    window.__gardenSubject = domain || null; // so the chat knows which subject is showing
     chips.forEach(b => b.setAttribute('aria-pressed', b.dataset.s === domain));
     note.textContent = '';
     if (status) {
