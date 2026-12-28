@@ -1,5 +1,5 @@
 ---
-layout: skill-tree
+layout: garden
 title: Chronicles
 permalink: /learning-logs/
 ---

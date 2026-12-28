@@ -1,0 +1,272 @@
+---
+layout: default
+---
+{% comment %}
+  garden.html — the Chronicles page.
+  Every skill (a learning log without `parent`) is a flower; every session log under it is a leaf that links to it.
+  Subject (`domain`) sets the colour. The flower is `flower:` in the skill's front matter, else the garden picks one,
+  oldest skill first, without repeating until all are used. So a new skill never changes the flowers already there.
+{% endcomment %}
+{% assign skills = site.learning-logs | where_exp: "l", "l.public != false" | where_exp: "l", "l.parent == nil" | sort: "date" | reverse %}
+{% assign sessions = site.learning-logs | where_exp: "l", "l.public != false" | where_exp: "l", "l.parent" | sort: "date" | reverse %}
+
+<main class="gd" id="main-content">
+  <header class="gd-head">
+    <h1>{{ page.title }}</h1>
+    <p>Everything I’m learning, planted here. Each study session grows a leaf, and a finished skill comes into bloom.</p>
+  </header>
+  <div class="gd-filter" id="gdFilter" role="group" aria-label="Show one subject" hidden></div>
+  <p class="gd-note" id="gdNote" role="status"></p>
+
+  <div class="gd-rows" id="gdRows"><div class="gd-row">
+    {% for s in skills %}
+    {% assign mine = sessions | where: "parent", s.slug | reverse %}
+    <article class="gd-plot" data-slug="{{ s.slug | escape }}" data-date="{{ s.date | date: '%s' }}" data-domain="{{ s.domain | default: 'Other' | escape }}" data-status="{{ s.status | default: 'not-started' | escape }}" data-flower="{{ s.flower | default: '' | escape }}">
+      <script type="application/json">[{% for e in mine %}{"t":{{ e.title | jsonify | replace: '</', '<\/' }},"u":{{ e.url | relative_url | jsonify }}}{% unless forloop.last %},{% endunless %}{% endfor %}]</script>
+      <div class="gd-plant"></div>
+      <a class="gd-tag" href="{{ s.url | relative_url }}">
+        <span class="gd-dom">{{ s.domain | default: "Other" }}</span>
+        <b>{{ s.title }}</b>
+        <span>{{ s.status | default: "not-started" | replace: "-", " " }}{% if mine.size > 0 %}, {{ mine.size }} {% if mine.size == 1 %}session{% else %}sessions{% endif %}{% endif %}</span>
+        {% for r in s.requires %}{% assign req = skills | where: "slug", r | first %}{% if req %}<span class="gd-req">Builds on {{ req.title }}</span>{% endif %}{% endfor %}
+      </a>
+    </article>
+    {% endfor %}
+  </div></div>
+  {% if skills.size == 0 %}<p class="gd-note">Nothing planted yet.</p>{% endif %}
+
+  {% if sessions.size > 0 %}
+  <section class="gd-log">
+    <h2>Latest study sessions</h2>
+    {% for e in sessions limit: 8 %}{% assign p = skills | where: "slug", e.parent | first %}
+    <a href="{{ e.url | relative_url }}"><time datetime="{{ e.date | date_to_xmlschema }}">{{ e.date | date: "%b %-d, %Y" }}</time><span class="gd-what"><b>{{ e.title }}</b><i>{{ e.summary }}</i></span><em>{{ p.title }}</em></a>{% endfor %}
+  </section>
+  {% endif %}
+</main>
+
+<style>
+.gd { padding: calc(var(--nav-height) + 2.5rem) 0 4rem; overflow-x: clip; }
+.gd-head { text-align: center; padding: 0 1.25rem; }
+.gd h1 { font-family: var(--font-display); font-size: 2.5rem; color: #b9e6c9; margin: 0 0 .6rem; }
+.gd-head p, .gd-note { color: #a9a0bd; max-width: 34rem; margin: 0 auto; line-height: 1.6; text-align: center; }
+.gd-note:not(:empty) { padding: .75rem 1.25rem 0; }
+.gd-note button { font: inherit; background: none; border: 0; padding: .3rem; color: #7fe3ab; text-decoration: underline; cursor: pointer; }
+.gd-filter { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; padding: 1.25rem 1.25rem 0; }
+.gd-filter[hidden] { display: none; }
+.gd-filter button { display: flex; align-items: center; gap: .5rem; font: 600 .9rem var(--font-body); min-height: 40px; padding: 0 1rem; border-radius: 999px; border: 1px solid #38504a; background: none; color: #c6d6cd; cursor: pointer; }
+.gd-filter button[aria-pressed=true] { background: #1d4a3a; border-color: #4f9c78; color: #fff; }
+.gd-filter i { width: 11px; height: 11px; border-radius: 50%; }
+
+.gd-row { position: relative; display: flex; justify-content: center; align-items: flex-end; gap: 0 clamp(.75rem, 4vw, 4rem); padding: 1.5rem 1rem 2.25rem; background: radial-gradient(60% 70% at 50% 78%, rgba(52,92,120,.34), transparent 72%); }
+.gd-plot { position: relative; z-index: 1; width: 300px; display: flex; flex-direction: column; align-items: center; }
+.gd-plot[hidden] { display: none; }
+.gd-plant { width: 100%; }
+.gd-plant svg { display: block; width: 100%; height: auto; overflow: visible; pointer-events: none; }
+.gd-plant a { pointer-events: auto; cursor: pointer; outline: none; }
+.gd-plant .leaf { transition: fill .2s; }
+.gd-plant a:hover .leaf, .gd-plant a:focus-visible .leaf { fill: #8df0b9; }
+.gd-sway { transform-origin: 50% 100%; animation: gd-sway 7s ease-in-out infinite alternate; }
+.gd-plot:nth-child(even) .gd-sway { animation-duration: 8.5s; animation-delay: -3s; }
+@keyframes gd-sway { from { transform: rotate(-.9deg); } to { transform: rotate(.9deg); } }
+@media (prefers-reduced-motion: reduce) { .gd-sway { animation: none; } }
+.gd-tag { position: relative; display: block; width: 224px; max-width: 100%; box-sizing: border-box; margin-top: 22px; min-height: 118px; padding: .8rem 1rem .9rem; text-align: center; background: #2b2130; border: 1px solid #6b5140; border-radius: 6px; color: #eadfe8; text-decoration: none; font-size: .88rem; }
+.gd-tag:hover, .gd-tag:focus-visible { border-color: #d8b080; color: #fff; }
+.gd-tag b { display: block; font-size: 1.05rem; margin: .1rem 0 .25rem; line-height: 1.3; overflow-wrap: anywhere; }
+.gd-tag span { color: #b9adc4; }
+.gd-tag .gd-dom { color: var(--bloom, #e3b77f); font-weight: 700; }
+.gd-tag .gd-req { display: block; margin-top: .2rem; }
+.gd-ground { position: absolute; inset: auto 0 0; height: 226px; z-index: 0; }
+.gd-ground svg { width: 100%; height: 100%; display: block; }
+.gd-front { z-index: 2; pointer-events: none; }
+
+.gd-log { max-width: 860px; margin: 3rem auto 0; padding: 0 1.25rem; }
+.gd-log h2 { font-size: 1.25rem; margin: 0 0 .5rem; color: var(--fg); }
+.gd-log a { display: grid; grid-template-columns: 7rem 1fr auto; gap: 1.25rem; padding: 1.1rem 0; border-top: 1px solid #2c2740; color: var(--fg); text-decoration: none; }
+.gd-log a:hover b { color: #7fe3ab; }
+.gd-log time { color: #a9a0bd; }
+.gd-log b { font-size: 1.05rem; }
+.gd-log i { display: block; font-style: normal; color: #a9a0bd; margin-top: .25rem; line-height: 1.55; }
+.gd-log em { font-style: normal; color: #e3b77f; font-size: .88rem; }
+@media (max-width: 640px) {
+  .gd h1 { font-size: 2rem; }
+  .gd-row { gap: 0 .75rem; padding: 1rem .75rem 1.5rem; }
+  .gd-plot { width: calc(50% - .4rem); }
+  .gd-tag { width: 100%; min-height: 148px; padding: .7rem .6rem; }
+  .gd-tag b { font-size: .98rem; }
+  .gd-ground { height: 240px; }
+  .gd-log a { grid-template-columns: 1fr auto; gap: .3rem 1rem; }
+  .gd-what { grid-column: 1 / -1; grid-row: 2; }
+}
+</style>
+
+<script>
+(() => {
+  const rowsEl = document.getElementById('gdRows'), plots = [...rowsEl.querySelectorAll('.gd-plot')];
+  if (!plots.length) return;
+  const STEM = '#2f7d58', EDGE = 'stroke="rgba(20,10,30,.35)" stroke-width="1"';
+  // main, light, deep. One per subject, in the order subjects were first planted.
+  const COLOURS = [['#e0803a', '#ffc98a', '#a34f1c'], ['#c04be0', '#ee9cff', '#7a2396'], ['#2fa9c9', '#a5efff', '#176a86'], ['#e0567f', '#ffb3c8', '#972b4d'],
+    ['#dcae2c', '#ffe98f', '#94701a'], ['#6a74e6', '#bcc4ff', '#3a3fa3'], ['#d9d2e6', '#ffffff', '#9a8fb3'], ['#cf3b3b', '#ff9d8c', '#841e26']];
+  const random = seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const hash = s => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 2147483646, 7) + 1;
+  const many = (n, fn) => Array.from({ length: n }, (_, i) => fn(i)).join('');
+  const put = (x, y, a, s, inner) => `<g transform="translate(${x} ${y}) rotate(${a}) scale(${s})">${inner}</g>`;
+  const path = (d, fill, more = EDGE) => `<path d="${d}" fill="${fill}" ${more}/>`;
+  const CALYX = path('M-13-4C-10 10 10 10 13-4C8-20-8-20-13-4Z', STEM, '');
+
+  /* Petals around a centre: a full circle in bloom, a fan opening upward before that. Outer petals are drawn first. */
+  const ring = (petal, m, scale, fill, off, f) => {
+    const n = f.done ? m : Math.max(4, Math.round(m * .7)), spread = 12 + f.open * 70;
+    return Array.from({ length: n }, (_, i) => f.done ? (i + off) * 360 / n : -spread + 2 * spread * (i + off * .5) / (n - 1 + off))
+      .sort((a, b) => f.done ? 0 : Math.abs(b) - Math.abs(a)).map(a => put(0, 0, a, scale, path(petal, fill))).join('');
+  };
+  const dot = (r, fill) => `<circle r="${r}" fill="${fill}"/>`;
+
+  /* Each flower draws its head above (0,0), the tip of the stem. f = { open: 0 to 1, done, c: colours, r: random } */
+  const FLOWERS = {
+    poppy: { leaf: 'broad', draw: f => ring('M0 0C-24-12-26-46 0-48C26-46 24-12 0 0Z', 6, 1.1, f.c[0], 0, f) + ring('M0 0C-24-12-26-46 0-48C26-46 24-12 0 0Z', 6, .76, f.c[1], .5, f) + (f.done ? dot(10, '#2b1a35') + many(10, i => put(0, 0, i * 36, 1, '<circle cy="-15" r="2.2" fill="#ffe08a"/>')) : CALYX) },
+    lotus: { leaf: 'broad', draw: f => ring('M0 0C-13-14-15-40 0-58C15-40 13-14 0 0Z', 9, 1.1, f.c[0], 0, f) + ring('M0 0C-13-14-15-40 0-58C15-40 13-14 0 0Z', 9, .76, f.c[1], .5, f) + (f.done ? dot(10, '#ffe08a') : CALYX) },
+    daisy: { leaf: 'fern', draw: f => ring('M0 0C-6-14-8-46-3-56Q0-60 3-56C8-46 6-14 0 0Z', 16, 1.05, f.c[1], 0, f) + (f.done ? dot(15, '#f0b93a') + dot(9, '#d9962a') : CALYX) },
+    tulip: { leaf: 'blade', draw: f => {
+      const w = 22 + f.open * 14, h = 74;
+      return path(`M0 0C${-w * 1.3} -8 ${-w * 1.4} -44 ${-w * .72} ${-h}Q${-w * .3} ${-h * .82} 0 ${-h * .96}Q${w * .3} ${-h * .82} ${w * .72} ${-h}C${w * 1.4} -44 ${w * 1.3} -8 0 0Z`, f.c[2])
+        + (f.done ? many(5, i => `<path d="M0-30L${(i - 2) * 8}-84" stroke="#ffe08a" stroke-width="2.5" stroke-linecap="round"/>`) : '')
+        + path(`M0 0C${-w * 1.5} -4 ${-w * 1.7} -40 ${-w * 1.15} ${-h * .92}C${-w * .5} ${-h * .7} ${-w * .1} -30 0 0Z`, f.c[0]) + path(`M0 0C${w * 1.5} -4 ${w * 1.7} -40 ${w * 1.15} ${-h * .92}C${w * .5} ${-h * .7} ${w * .1} -30 0 0Z`, f.c[0])
+        + path(`M0 0C${-w * .9} -10 ${-w * .8} -46 0 ${-h * .8}C${w * .8} -46 ${w * .9} -10 0 0Z`, f.c[1]);
+    } },
+    foxglove: { leaf: 'broad', draw: f => {
+      const n = 4 + Math.round((f.done ? 1 : f.open) * 6), bell = path('M-6 0C-10 12-11 24-15 34Q-8 31-5 36Q0 31 5 36Q8 31 15 34C11 24 10 12 6 0Z', f.c[0]) + `<ellipse cy="33" rx="9" ry="3.6" fill="${f.c[2]}"/><circle cx="-3" cy="26" r="1.8" fill="${f.c[1]}"/><circle cx="3" cy="22" r="1.5" fill="${f.c[1]}"/>`;
+      return `<path d="M0 6V-112" stroke="${STEM}" stroke-width="5" stroke-linecap="round"/>` + many(4, i => put(0, -112 - i * 5 + 6, i % 2 ? 35 : -35, 1 - i * .15, path('M0 0C-5-5-5-12 0-15C5-12 5-5 0 0Z', f.c[1])))
+        + many(n, i => { const j = n - 1 - i, y = -100 + j * 11.5; return put(0, y, j % 2 ? -42 : 42, .5 + j / n * .5, bell); });
+    } },
+    rose: { leaf: 'broad', draw: f => {
+      const s = f.done ? 1 : .55 + f.open * .4, P = 'M0 4C-30 0-34-34-12-44Q0-50 12-44C34-34 30 0 0 4Z';
+      const layers = [[f.done ? 7 : 3, 1, f.c[2]], [6, .8, f.c[0]], [5, .6, f.c[1]], [4, .42, f.c[0]], [3, .26, f.c[2]]];
+      return (f.done ? '' : CALYX) + put(0, f.done ? 0 : -30 * s, 0, s, layers.map(([n, k, col], j) => many(n, i => put(0, 0, i * 360 / n + j * 27, k, path(P, col)))).join('') + '<path d="M-5 1Q0-7 5 0Q3 6-2 4" fill="none" stroke="rgba(20,10,30,.5)" stroke-width="2"/>') + (f.done ? '' : path('M-15-10C-20-24-12-26-8-14L0-26L8-14C12-26 20-24 15-10C10 6-10 6-15-10Z', STEM, ''));
+    } },
+    sunflower: { leaf: 'heart', draw: f => {
+      const s = f.done ? 1 : .6 + f.open * .3, P = 'M0 0C-10-22-9-46 0-66C9-46 10-22 0 0Z';
+      return put(0, f.done ? 0 : -20, 0, s, many(18, i => put(0, 0, i * 20 + 10, 1, path(P, f.c[2]))) + many(18, i => put(0, 0, i * 20, f.done ? .92 : .8, path(P, f.c[0]))) + dot(27, '#3a2418') + dot(19, '#54341f') + many(24, i => { const a = i * 2.4, r = 4.6 * Math.sqrt(i); return `<circle cx="${(r * Math.cos(a)).toFixed(1)}" cy="${(r * Math.sin(a)).toFixed(1)}" r="1.7" fill="${f.c[1]}"/>`; }));
+    } },
+    lavender: { leaf: 'blade', draw: f => {
+      const n = 9, lit = Math.round((f.done ? 1 : .25 + f.open * .6) * n), bud = 'M0 0C-7-5-7-15 0-20C7-15 7-5 0 0Z';
+      return `<path d="M0 6V-100" stroke="${STEM}" stroke-width="4"/>` + many(n, i => { const y = -118 + i * 13, on = n - 1 - i < lit, k = .6 + i * .06; return [-58, 58, -22, 22].map((a, j) => put(0, y + 12, a, k, path(bud, on ? f.c[j > 1 ? 1 : 0] : '#4c6e5c'))).join(''); }) + put(0, -112, 0, .7, path(bud, lit === n ? f.c[1] : '#4c6e5c'));
+    } },
+    allium: { leaf: 'blade', draw: f => {
+      const R = f.done ? 50 : 24 + f.open * 18, star = many(5, i => put(0, 0, i * 72, 1, '<path d="M0 0C-4-4-3-10 0-12C3-10 4-4 0 0Z"/>'));
+      return `<g transform="translate(0 ${-R * .92})">` + many(16, i => { const a = i * 22.5 * Math.PI / 180; return `<path d="M0 0L${(R * .9 * Math.cos(a)).toFixed(1)} ${(R * .9 * Math.sin(a)).toFixed(1)}" stroke="${STEM}" stroke-width="1.2"/>`; })
+        + many(64, i => { const r = R * Math.sqrt(1 - i / 64), a = i * 2.4; return `<g fill="${f.c[i % 3 === 0 ? 2 : i % 3 === 1 ? 0 : 1]}">${put((r * Math.cos(a)).toFixed(1), (r * Math.sin(a)).toFixed(1), i * 40, f.done ? .9 : .62, star)}</g>`; }) + '</g>';
+    } },
+    heartbell: { leaf: 'fern', draw: f => {
+      const n = 3 + Math.round((f.done ? 1 : f.open) * 3), heart = path('M0 0C-6-7-20-3-17 10C-15 20-5 24 0 32C5 24 15 20 17 10C20-3 6-7 0 0Z', f.c[0]) + path('M0 24C-7 28-6 38 0 42C6 38 7 28 0 24Z', f.c[1]);
+      return `<path d="M0 6C-4-50 14-92 52-92C80-92 92-74 96-58" stroke="${STEM}" stroke-width="4.5" fill="none" stroke-linecap="round"/>` + many(n, i => { const t = (i + .6) / n, x = 12 + t * 82, y = -84 - 9 * Math.sin(t * 2.6) + (t > .75 ? (t - .75) * 90 : 0); return `<path d="M${x} ${y}v10" stroke="${STEM}" stroke-width="2"/>` + put(x, y + 10, 0, 1.02 - t * .42, heart); });
+    }, reach: -34 },
+    thistle: { leaf: 'fern', draw: f => {
+      const m = f.done ? 23 : 13, spread = f.done ? 74 : 16 + f.open * 34;
+      return many(m, i => put(0, -26, -spread + 2 * spread * i / (m - 1), 1, `<path d="M0 0Q-3-26 0-${f.done ? 58 : 48}Q3-26 0 0Z" fill="${f.c[i % 2]}" stroke="${f.c[0]}" stroke-width="1.6"/>`))
+        + path('M-20-18C-22-36-12-42 0-42C12-42 22-36 20-18C18-4 5 0 4 6H-4C-5 0-18-4-20-18Z', '#3b7f62', '') + many(3, j => many(5 - j % 2, i => put((i - (4 - j % 2) / 2) * 8.5, -10 - j * 10, (i - 2) * 9, .5, '<path d="M-7 0L0-17L7 0Z" fill="#6fb58f"/>')));
+    } },
+    moonflower: { leaf: 'heart', draw: f => {
+      const w = f.done ? 52 : 14 + f.open * 24, y = -66, lip = many(1, () => { let d = ''; for (let i = 0; i <= 40; i++) { const a = i / 40 * 2 * Math.PI, k = 1 + .1 * Math.cos(5 * a); d += `${i ? 'L' : 'M'}${(w * k * Math.sin(a)).toFixed(1)} ${(y - w * .5 * k * Math.cos(a)).toFixed(1)}`; } return path(d + 'Z', f.c[1]); });
+      return path(`M-4 0C-6-24 ${-w * .7} -46 ${-w} ${y}H${w}C${w * .7} -46 6-24 4 0Z`, f.c[0]) + lip + many(5, i => { const a = i * 2 * Math.PI / 5; return `<path d="M0 ${y + 3}L${(w * .86 * Math.sin(a)).toFixed(1)} ${(y - w * .43 * Math.cos(a)).toFixed(1)}" stroke="${f.c[0]}" stroke-width="3" opacity=".6"/>`; }) + `<ellipse cy="${y + 3}" rx="${w * .2}" ry="${w * .11}" fill="${f.c[2]}"/>` + path('M-8 2C-9-10-5-14 0-14C5-14 9-10 8 2Z', STEM, '');
+    } }
+  };
+  const LEAVES = {
+    broad: ['M0 0C-17-18-15-52 0-74C15-52 17-18 0 0Z', 'M0-4V-62'],
+    blade: ['M0 0C-9-22-9-62 5-92C8-62 9-22 0 0Z', 'M0-4Q-1-48 3-80'],
+    heart: ['M0 0C-8-6-30-14-27-36C-24-56-8-58 0-76C8-58 24-56 27-36C30-14 8-6 0 0Z', 'M0-2V-64M0-22L-15-38M0-22L15-38'],
+    fern: ['M0 0L-4-12L-17-20L-7-26L-19-38L-7-42L-13-56L-3-58L0-76L3-58L13-56L7-42L19-38L7-26L17-20L4-12Z', 'M0-4V-64']
+  };
+
+  /* Who gets what, oldest first. This order keeps neighbours looking different. */
+  const names = ['poppy', 'lotus', 'foxglove', 'sunflower', 'allium', 'tulip', 'thistle', 'rose', 'heartbell', 'daisy', 'lavender', 'moonflower'], colours = {}, used = new Set();
+  const byAge = [...plots].sort((a, b) => a.dataset.date - b.dataset.date || (a.dataset.slug < b.dataset.slug ? -1 : 1));
+  for (const { dataset: d } of byAge) {
+    if (!(d.domain in colours)) colours[d.domain] = COLOURS[Object.keys(colours).length % COLOURS.length];
+    const wish = d.flower.trim().toLowerCase();
+    if (!(wish in FLOWERS)) {
+      d.flower = names.find(n => !used.has(n));
+    } else d.flower = wish;
+    used.add(d.flower);
+    if (used.size === names.length) used.clear();
+  }
+
+  function plant(plot, id) {
+    const d = plot.dataset, logs = JSON.parse(plot.querySelector('script').textContent), n = logs.length, r = random(hash(d.slug)); r();
+    const c = colours[d.domain], F = FLOWERS[d.flower], done = d.status === 'completed', idle = d.status === 'not-started' && !n, grown = 1 - Math.exp(-n / 6);
+    plot.style.setProperty('--bloom', c[1]);
+    const H = idle ? 46 : 165 + 165 * (done ? Math.max(.4, grown) : grown), top = 400 - H, lean = (r() - .5) * 46 + (idle ? 0 : F.reach || 0);
+    const p = [[130, 400], [130 - lean * 1.3, 400 - H * .35], [130 + lean * 1.8, 400 - H * .7], [130 + lean, top]];
+    const at = t => [0, 1].map(i => (1 - t) ** 3 * p[0][i] + 3 * (1 - t) ** 2 * t * p[1][i] + 3 * (1 - t) * t * t * p[2][i] + t ** 3 * p[3][i]);
+    const [shape, vein] = LEAVES[F.leaf];
+    const leaf = (t, side, size, inner) => put(...at(t), side * (52 + r() * 18), size, inner);
+    const low = path('M0 0C-12-14-10-40 0-54C10-40 12-14 0 0Z', '#2c6b50', '');
+    const glow = idle ? '' : `<circle cx="${130 + lean}" cy="${top - 38}" r="125" fill="url(#gd-glow${id})"/>`;
+    let g = glow + leaf(.08, -1, .8, low) + leaf(.1, 1, .95, low) + `<path d="M${p[0]}C${p[1]} ${p[2]} ${p[3]}" stroke="${STEM}" stroke-width="6" fill="none" stroke-linecap="round"/>`;
+    if (idle) g += put(130 + lean, top, -28, .55, low) + put(130 + lean, top, 28, .55, low);
+    const shown = logs.slice(-24), size = Math.max(.5, 1.02 - shown.length * .035);
+    shown.forEach((l, i) => {
+      const t = shown.length === 1 ? .48 : .2 + .66 * i / (shown.length - 1), a = document.createElement('i'); a.textContent = l.t;
+      const label = a.innerHTML.replace(/"/g, '&quot;');
+      g += `<a href="${encodeURI(decodeURI(l.u))}" aria-label="${label}">${leaf(t, i % 2 ? 1 : -1, size, `<title>${label}</title><path class="leaf" d="${shape}" fill="#3f9d6c"/><path d="${vein}" stroke="#1f5a40" stroke-width="1.6" fill="none"/>`)}</a>`;
+    });
+    if (!idle) g += put(130 + lean, top, lean * .3, 1.12, F.draw({ open: .25 + grown * .55, done, c, r }));
+    const y0 = top - (idle ? 40 : 150);
+    plot.querySelector('.gd-plant').innerHTML = `<svg viewBox="0 ${y0} 260 ${404 - y0}" role="group" aria-label="${d.flower}, ${n} study session${n === 1 ? '' : 's'}"><defs><radialGradient id="gd-glow${id}"><stop stop-color="${c[0]}" stop-opacity=".4"/><stop offset="1" stop-color="${c[0]}" stop-opacity="0"/></radialGradient></defs><g class="gd-sway">${g}</g></svg>`;
+  }
+  plots.forEach(plant);
+
+  /* Rows of flowers, each on its own strip of ground */
+  const W = 1600, wave = x => 40 + 6 * Math.sin(x / 190);
+  const grass = (R, count, drop) => many(count, () => { const x = R() * W, h = 10 + R() * 26, b = (R() - .5) * 16; return `<path d="M${x.toFixed(1)} ${(wave(x) + drop + 4).toFixed(1)}q${(b * .2).toFixed(1)} ${(-h * .6).toFixed(1)} ${b.toFixed(1)} ${-h.toFixed(1)}q${(2 - b * .2).toFixed(1)} ${(h * .6).toFixed(1)} ${(4 - b).toFixed(1)} ${h.toFixed(1)}z" fill="${R() > .5 ? '#1d4a3a' : '#255c45'}"/>`; });
+  const ground = (row, seed) => {
+    const R = random(4242 + seed * 97), hill = `M0 400V40${many(81, i => `L${i * 20} ${wave(i * 20).toFixed(1)}`)}V400Z`;
+    [`<path d="${hill}" fill="#14251f"/>${grass(R, 240, 0)}`, grass(R, 170, 16)].forEach((s, i) => {
+      const g = document.createElement('div'); g.className = 'gd-ground' + (i ? ' gd-front' : ''); g.setAttribute('aria-hidden', 'true');
+      g.innerHTML = `<svg viewBox="0 0 ${W} 226" preserveAspectRatio="xMidYMin slice">${s}</svg>`; row.appendChild(g);
+    });
+  };
+  const want = { domain: '', status: '' };
+  const seen = () => plots.filter(({ dataset: d }) => (!want.domain || d.domain === want.domain) && (!want.status || d.status === want.status));
+  const perRow = () => innerWidth >= 1400 ? 4 : innerWidth >= 960 ? 3 : 2;
+  let across = 0;
+  function layOut() {
+    across = perRow();
+    const list = seen(), rows = [];
+    for (let i = 0; i < list.length; i += across) {
+      const row = document.createElement('div'); row.className = 'gd-row';
+      row.append(...list.slice(i, i + across)); ground(row, rows.length); rows.push(row);
+    }
+    rowsEl.replaceChildren(...rows);
+  }
+  addEventListener('resize', () => { if (perRow() !== across) layOut(); });
+
+  /* Show one subject, or what the chat asks for */
+  const bar = document.getElementById('gdFilter'), note = document.getElementById('gdNote'), subjects = Object.keys(colours).sort();
+  const chips = ['', ...subjects].map(s => {
+    const b = document.createElement('button'); b.type = 'button';
+    if (s) { const i = document.createElement('i'); i.style.background = colours[s][0]; b.append(i); }
+    b.append(s || 'Everything'); b.addEventListener('click', () => show(s, '')); b.dataset.s = s; return b;
+  });
+  bar.append(...chips); bar.hidden = subjects.length < 2;
+  function show(domain, status) {
+    want.domain = domain; want.status = status;
+    chips.forEach(b => b.setAttribute('aria-pressed', b.dataset.s === domain));
+    note.textContent = '';
+    if (status) {
+      const n = seen().length, words = status.replace('-', ' '), all = document.createElement('button');
+      all.type = 'button'; all.textContent = 'Show everything'; all.addEventListener('click', () => show('', ''));
+      note.append(n ? `Showing skills that are ${words}. ` : `Nothing here is ${words}${status === 'completed' ? ' yet' : ''}. `, all);
+    }
+    layOut();
+  }
+  window.addEventListener('site:action', e => {
+    const { type, params = {} } = e.detail || {};
+    if (type !== 'filter_tree') return;
+    const status = String(params.status || 'all').toLowerCase().replace(/\s+/g, '-');
+    if (!['all', 'completed', 'in-progress', 'not-started'].includes(status)) return;
+    show(subjects.find(s => s.toLowerCase() === String(params.domain || '').toLowerCase().trim()) || '', status === 'all' ? '' : status);
+  });
+  show('', '');
+})();
+</script>

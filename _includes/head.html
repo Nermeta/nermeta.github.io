@@ -17,6 +17,7 @@
 <script>
   document.addEventListener('click', function(e) {
     var a = e.target.closest('a[href]');
+    if (a instanceof SVGElement) return; // links inside drawings: let the browser open them
     if (!a) return;
     var href = a.getAttribute('href');
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
