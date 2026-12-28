@@ -9,7 +9,7 @@ genre: [nonfiction]
 rating: 4
 finished_date: 2026-11-09
 pages: 448
-tags: [Malware, Security History]
+tags: [Malware, Security History, nonfiction]
 audience: [tech]
 summary: "A Deep Dive into the Politics and Overarching story of Stuxnet and what its implications are."
 public: true
