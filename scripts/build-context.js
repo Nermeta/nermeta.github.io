@@ -137,7 +137,7 @@ for (const { dir, type } of COLLECTIONS) {
     const entry = {
       type:       meta.type       || type,
       title:      meta.title      || filename,
-      url:        makeUrl(dir, filename),
+      url:        type === 'certification' ? '/certifications/' : makeUrl(dir, filename), // certifications have no page of their own
       date:       meta.date       || null,
       topic:      meta.topic      || null,
       tags:       meta.tags       || [],
