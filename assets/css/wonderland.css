@@ -197,11 +197,12 @@ tr:last-child td { border-bottom: none; }
   margin: -7px 0 0 -7px;
   border-radius: 50%;
   background: radial-gradient(circle, rgba(225, 230, 255, 0.75), rgba(170, 190, 255, 0.18) 45%, transparent 70%);
-  opacity: 0.15;
-  animation: twinkle 5s ease-in-out infinite alternate;
+  opacity: 0.5; /* sky.js changes this now and then. A CSS animation here would repaint the whole page nonstop. */
 }
-@keyframes twinkle { to { opacity: 0.9; } }
-@media (prefers-reduced-motion: reduce) { #twinkles i { animation: none; opacity: 0.5; } }
+/* Decoration holds still when nobody is using the page, so the browser can rest (sky.js sets the class) */
+.is-resting :is(.gd-sway, .hero-wip-icon, .chat-status-dot, .scroll-hint),
+.is-resting .hero-wip::before,
+.is-resting .hero-wip::after { animation-play-state: paused !important; }
 
 /* ── LAYOUT WRAPPER ─────────────────────────────────────────── */
 .page-wrapper {
