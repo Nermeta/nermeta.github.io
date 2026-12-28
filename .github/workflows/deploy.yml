@@ -49,8 +49,9 @@ jobs:
 
       - name: Build Jekyll and generate context
         run: |
-          bundle exec jekyll build
+          # first, because Jekyll copies the lists it writes in assets/data into the site
           node scripts/build-context.js
+          bundle exec jekyll build
           cp context.json _site/context.json
         env:
           JEKYLL_ENV: production
