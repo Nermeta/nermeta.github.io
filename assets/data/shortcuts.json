@@ -1,14 +1,14 @@
 [
   {
-    "id": "chronicles-all",
-    "patterns": ["\\ball\\b", "show all", "reset", "everything"],
+    "id": "garden-all",
+    "patterns": ["\\ball\\b", "show all", "reset", "everything", "whole garden"],
     "pages": ["/learning-logs/"],
     "action": { "type": "filter_tree", "params": { "status": "all" } },
     "chip": "Show the whole garden",
     "image": null
   },
   {
-    "id": "chronicles-completed",
+    "id": "garden-completed",
     "patterns": ["\\bcomplete[d]?\\b", "finished", "\\bdone\\b"],
     "pages": ["/learning-logs/"],
     "action": { "type": "filter_tree", "params": { "status": "completed" } },
@@ -16,19 +16,19 @@
     "image": null
   },
   {
-    "id": "chronicles-in-progress",
-    "patterns": ["\\bin.?progress\\b", "working on", "started", "\\bcurrent\\b"],
-    "pages": ["/learning-logs/"],
-    "action": { "type": "filter_tree", "params": { "status": "in-progress" } },
-    "chip": "What's in progress?",
-    "image": null
-  },
-  {
-    "id": "chronicles-not-started",
+    "id": "garden-not-started",
     "patterns": ["\\bnot.?started\\b", "\\btodo\\b", "haven.?t"],
     "pages": ["/learning-logs/"],
     "action": { "type": "filter_tree", "params": { "status": "not-started" } },
     "chip": null,
+    "image": null
+  },
+  {
+    "id": "garden-in-progress",
+    "patterns": ["\\bin.?progress\\b", "working on", "started", "\\bcurrent\\b"],
+    "pages": ["/learning-logs/"],
+    "action": { "type": "filter_tree", "params": { "status": "in-progress" } },
+    "chip": "What's in progress?",
     "image": null
   },
   {
@@ -136,16 +136,16 @@
     "image": null
   },
   {
-    "id": "nav-chronicles",
+    "id": "nav-garden",
     "patterns": ["\\bchronicles\\b", "learning.?logs?", "skill.?tree", "\\bgarden\\b"],
     "pages": ["*"],
     "excludePages": ["/learning-logs/"],
     "action": { "type": "navigate_to", "params": { "url": "/learning-logs/" } },
-    "home_message": "Here's a peek at the [Chronicles](/learning-logs/) — a garden of everything Wynter is learning. Every study session grows a leaf, and finished skills bloom.",
+    "home_message": "Here's a peek at the [Garden](/learning-logs/) — everything Wynter is learning, planted as flowers. Every study session grows a leaf, and finished skills bloom.",
     "collection": "learning-logs",
     "collection_filter": { "status": "in-progress" },
     "collection_limit": 4,
-    "chip": "What's in the Chronicles?",
+    "chip": "What's in the Garden?",
     "image": null
   },
   {

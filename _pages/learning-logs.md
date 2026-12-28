@@ -1,5 +1,5 @@
 ---
 layout: garden
-title: Chronicles
+title: Garden
 permalink: /learning-logs/
 ---

@@ -75,7 +75,7 @@ async function sendMessage(userText) {
     body: JSON.stringify({
       messages: chatHistory,
       currentPage: window.location.pathname,
-      currentDomain: window.__skillTreeDomain || null
+      currentDomain: window.__gardenSubject || null
     })
   });
 
@@ -422,7 +422,7 @@ const SITE_ANCHORS = [
   { re: /\b(?:active directory|kerberos|ldap|powershell|group policy)\b/i,                    w: 10 },
   { re: /\b(?:ctf|hack ?the ?box|htb|tryhackme|writeup)\b/i,                                  w: 10 },
   { re: /\b(?:certification|comptia|security\+|network\+|aws|gcp|azure)\b/i,                  w:  8 },
-  { re: /\b(?:tutorial|guide|walkthrough|deep.?dive|learning log|chronicle)\b/i,              w:  6 },
+  { re: /\b(?:tutorial|guide|walkthrough|deep.?dive|learning log|chronicle|garden)\b/i,       w:  6 },
   { re: /\b(?:python|bash|linux|windows server|docker|kubernetes|ansible)\b/i,                w:  5 },
   { re: /\b(?:sysadmin|cybersecurity|pentest|red team|blue team|infosec|nmap)\b/i,            w:  8 },
   { re: /\b(?:this site|your site|her site|the site|your blog|her blog)\b/i,                  w:  8 },
