@@ -3,7 +3,7 @@
  *
  *   ~~~ choices        rows of boxes      "Body (pick one)" then "- Cream cheese: 2 tbsp"
  *                      A row is (pick one), (pick any), (optional), or plain for something always in it.
- *                      "(cook first)" after an amount shades the box; "- My own" is a blank to fill in.
+ *                      "(melt first)" or "(soak overnight first)" after an amount shades the box and becomes a step; "- My own" is a blank to fill in.
  *   ~~~ combinations   one per line       "Mint chip: Cream cheese, White sugar, Spinach, mint"
  *   ~~~ steps          a nested list with the last step first; it is drawn as ingredients that merge.
  *                      {Sweetener} stands for what is picked in that row, {Anything else} for a combination's extras.
@@ -31,7 +31,7 @@
   }
   // put what is picked into the plan; a step left with nothing to do is skipped
   const fill = () => {
-    const used = new Set(), one = p => ({ text: p.what + (p.info ? ', ' + p.info : ''), in: [] }), cooked = p => p.cook ? { text: 'cook first', in: [one(p)] } : one(p);
+    const used = new Set(), one = p => ({ text: p.what + (p.info ? ', ' + p.info : ''), in: [] }), cooked = p => p.prep ? { text: p.prep, in: [one(p)] } : one(p);
     const walk = n => {
       const slot = n.text.match(/^\{(.+)\}$/);
       if (slot) {
@@ -74,7 +74,7 @@
   const rows = [], combos = [];
   if (ch) for (const l of ch.lines) {
     const o = l.match(/^\s*- ([^:]+)(?::\s*(.*))?$/);
-    if (o) { const cook = /\s*\(cook first\)/i; rows.at(-1).opts.push({ name: o[1].trim(), info: (o[2] || '').replace(cook, ''), cook: cook.test(o[2] || '') }); continue; }
+    if (o) { const prep = /\s*\(([^()]+?) first\)/i, info = o[2] || ''; rows.at(-1).opts.push({ name: o[1].trim(), info: info.replace(prep, ''), prep: (info.match(prep) || [])[1] || '' }); continue; }
     const r = l.match(/^(.+?)(?:\s*\((pick one|pick any|optional)\))?\s*(?::\s*(.*))?$/i);
     rows.push({ name: r[1].trim(), rule: r[2] ? low(r[2]) : 'always', info: r[3] || '', opts: [], on: new Set() });
   }
@@ -88,9 +88,9 @@
   };
   let extra = [], name = '';
   const start = () => { for (const r of rows) { r.on.clear(); const none = r.rule === 'pick one' && r.opts.find(o => low(o.name) === 'none'); if (none) r.on.add(none); } extra = []; };
-  const got = r => r.rule === 'always' ? [{ what: r.name, info: r.info }] : [...r.on].filter(o => low(o.name) !== 'none').map(o => ({ what: o.name, info: o.info || (o.own ? '' : r.info), cook: o.cook }));
+  const got = r => r.rule === 'always' ? [{ what: r.name, info: r.info }] : [...r.on].filter(o => low(o.name) !== 'none').map(o => ({ what: o.name, info: o.info || (o.own ? '' : r.info), prep: o.prep }));
   const picked = () => rows.flatMap(got);
-  const list = cls => { const ul = el('ul', cls); for (const p of picked()) ul.append(el('li', '', p.what + (p.info ? ', ' + p.info : '') + (p.cook ? ' (cook first)' : ''))); for (const x of extra) ul.append(el('li', '', x)); return ul; };
+  const list = cls => { const ul = el('ul', cls); for (const p of picked()) ul.append(el('li', '', p.what + (p.info ? ', ' + p.info : '') + (p.prep ? ` (${p.prep} first)` : ''))); for (const x of extra) ul.append(el('li', '', x)); return ul; };
   const label = r => { const d = el('div', 'rc-label'); d.append(el('b', '', (r.no ? r.no + '. ' : '') + r.name)); const t = [r.rule === 'always' ? '' : r.rule[0].toUpperCase() + r.rule.slice(1), r.info].filter(Boolean).join(', '); if (t) d.append(el('span', '', t)); return d; };
   const chart = live => rows.map(r => {
     const row = el('div', 'rc-row ' + (r.rule === 'optional' ? 'optional' : '')), n = r.opts.length;
@@ -102,7 +102,7 @@
           o.name = i.value.trim(); if (r.rule === 'pick one') r.on.clear(); o.name ? r.on.add(o) : r.on.delete(o); paint(); }); }
         opts.append(w); continue;
       }
-      const b = el(live ? 'button' : 'div', 'rc-opt' + (o.cook ? ' cook' : '')); b.append(el('b', '', o.name)); if (o.info) b.append(el('span', '', o.info));
+      const b = el(live ? 'button' : 'div', 'rc-opt' + (o.prep ? ' prep' : '')); b.append(el('b', '', o.name)); if (o.info) b.append(el('span', '', o.info)); if (o.prep) b.append(el('span', 'first', `${o.prep} first`));
       if (live) { b.type = 'button'; o.btn = b; b.addEventListener('click', () => {
         const was = r.on.has(o), gap = r.rule === 'pick one' && !r.on.size; if (r.rule === 'pick one') r.on.clear(); was ? r.on.delete(o) : r.on.add(o);
         name = name && !gap && !name.startsWith('My ') ? `My ${low(name)}` : name; paint(); }); }
@@ -137,7 +137,7 @@
   }
   function printAll() {
     const pairs = el('div', 'pairs'); for (const c of combos) { const d = el('div'); d.append(el('b', '', c.name), el('br'), c.items.join(', ')); pairs.append(d); }
-    go(el('h1', '', title), el('p', '', 'Pick one box from each solid row. Dashed rows are optional.' + (rows.some(r => r.opts.some(o => o.cook)) ? ' Shaded boxes: cook first.' : '')), ...chart(false), ...(combos.length ? [el('h2', '', 'Combinations to try'), pairs] : []), ...method());
+    go(el('h1', '', title), el('p', '', 'Pick one box from each solid row. Dashed rows are optional.' + (rows.some(r => r.opts.some(o => o.prep)) ? ' Shaded boxes need something done first.' : '')), ...chart(false), ...(combos.length ? [el('h2', '', 'Combinations to try'), pairs] : []), ...method());
   }
 
   if (ch) {
@@ -150,7 +150,7 @@
       tool.append(bar);
     }
     tool.append(...chart(true));
-    if (rows.some(r => r.opts.some(o => o.cook))) { const k = el('p', 'rc-key'); k.append(el('i'), 'Cook these first'); tool.append(k); }
+    if (rows.some(r => r.opts.some(o => o.prep))) { const k = el('p', 'rc-key'); k.append(el('i'), 'Shaded boxes need something done first'); tool.append(k); }
     mine = el('section', 'rc-mine'); tool.append(mine);
     ch.at.replaceWith(tool); co?.at.remove(); st?.at.remove(); paint();
   } else {

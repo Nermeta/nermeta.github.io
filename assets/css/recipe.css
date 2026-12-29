@@ -28,7 +28,8 @@
 .rc-own input { flex: 1; min-width: 0; font: inherit; color: #fff; background: none; border: 0; border-bottom: 1px solid var(--lit); padding: .3rem 0; }
 .rc-opts > .fill2 { grid-column: span 4; }
 button.rc-opt:hover { border-color: var(--lit); }
-.rc-opt.cook { background: #33172a; }
+.rc-opt.prep { background: #33172a; }
+.rc-opt .first { color: var(--lit); font-style: italic; }
 .rc-opt[aria-pressed=true] { background: var(--deep); border-color: var(--lit); box-shadow: inset 0 0 0 1px var(--lit); }
 .rc-opt[aria-pressed=true] :is(b, span) { color: #fff; }
 .rc-row.optional .rc-label { background: none; border: 1px dashed var(--line); color: var(--lit); }
@@ -90,7 +91,7 @@ button.rc-opt:hover { border-color: var(--lit); }
   .rc-print .optional .rc-label * { color: var(--deep) !important; }
   .rc-print .rc-opt { min-height: 0; padding: .8mm 2mm; line-height: 1.3; border-color: var(--deep); background: #fff; box-shadow: none; }
   .rc-print .rc-opt span { font-size: 9pt; }
-  .rc-print .rc-opt.cook { background: #fbe6ee; }
+  .rc-print .rc-opt.prep { background: #fbe6ee; }
   .rc-print .pairs { background: #fbe6ee; border-radius: 3mm; padding: 3mm 4mm; columns: 2; column-gap: 8mm; }
   .rc-print .pairs div { break-inside: avoid; margin-bottom: 1.4mm; line-height: 1.25; font-size: 9pt; }
   .rc-print .list { list-style: none; padding: 0; margin: 0; font-size: 12pt; }
