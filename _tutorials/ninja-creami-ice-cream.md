@@ -10,6 +10,8 @@ public: true
 
 ~~~ choices
 Makes (yield): 1 pint
+How to make it (pick one, optional, method)
+- Swirl
 Body (pick one, optional)
 - Chia Seeds: 2 Tbsp
 - Cream Cheese: 2 Tbsp
@@ -52,9 +54,6 @@ Liquid (share): 1 cup
 Flavoring (pick any)
 - Allspice: 1 tsp
 - Almond Extract: 1 tsp
-- Banana: 1 whole
-- Blackberries: 1 cup
-- Blueberries: 1 cup
 - Butter Extract: 1 tsp
 - Carmel Sauce: 3 Tbsp
 - Cereal: 1/2 cup
@@ -73,15 +72,12 @@ Flavoring (pick any)
 - Lemon Extract: 1 tsp
 - Lemon Juice: 1/4 cup
 - Lemon Zest: 1 Tbsp
-- Mango: 1 cup
 - Maple Extract: 1 tsp
 - Marshmallow paste: 5 Tbsp
 - Mint Extract: 1 tsp
 - Nutella: 1/3 cup
 - Nutmeg: 1 tsp
 - Peanut Butter: 1/4 cup
-- Pears: 1 cup
-- Pineapple: 1 cup
 - Postum: 1 tsp
 - Pumpkin Pie Spice: 1 tsp
 - Raspberry Extract: 1 tsp
@@ -89,10 +85,17 @@ Flavoring (pick any)
 - Roasted Chicory: 1 tsp
 - Rum Extract: 1 tsp
 - Spirulina: 1 tsp
-- Strawberries: 1 cup
 - Strawberry Extract: 1 tsp
 - Tea: 3 bags
 - Vanilla Extract: 1 tsp
+Fruit (optional)
+- Banana: 1 whole
+- Blackberries: 1 cup
+- Blueberries: 1 cup
+- Mango: 1 cup
+- Pears: 1 cup
+- Pineapple: 1 cup
+- Strawberries: 1 cup
 Mix-ins (share, optional): 1/4 cup
 - Black Cherries
 - Brownie
@@ -124,32 +127,41 @@ Carrot Cake: Cream Cheese, Light Brown Sugar, Carrot, Half and Half, Ground Cinn
 ~~~
 
 ~~~ steps
-- Add, Respin on Add-in (with any Mix-ins)
-  - Top off pint, Freeze, Spin on Ice Cream Setting
-    - Mix and add to pint
-      - Soften and Mix
-        - {Cream Cheese}
-        - {Sweetener}
-      - Cook into Custard
-        - {Egg}
+- Fold in the syrup, then freeze (with Swirl)
+  - Whip to stiff peaks (with Swirl)
+    - Add, Respin on Add-in (with any Mix-ins) (without Swirl)
+      - Top off pint, Freeze, Spin on Ice Cream Setting (without Swirl)
+        - Mix and add to pint (without Swirl)
+          - Soften and Mix
+            - {Cream Cheese}
+            - {Sweetener}
+          - Cook into Custard
+            - {Egg}
+            - {Liquid}
+          - {Body}
+          - {Additives}
+          - Puree
+            - {Sweet Potato}
+            - {Pumpkin}
+            - {Butternut Squash}
+            - {Carrot}
+          - {Veggies}
+          - Steep
+            - {Tea}
+            - {Cereal}
+            - {Gingersnaps}
+            - {Liquid}
+          - Melt
+            - {Red Hot Candy}
+            - {Liquid}
+          - {Flavoring}
+          - {Fruit}
         - {Liquid}
-      - {Body}
-      - {Additives}
-      - Puree
-        - {Sweet Potato}
-        - {Pumpkin}
-        - {Butternut Squash}
-        - {Carrot}
-      - {Veggies}
-      - Steep
-        - {Tea}
-        - {Cereal}
-        - {Gingersnaps}
-        - {Liquid}
-      - Melt
-        - {Red Hot Candy}
-        - {Liquid}
-      - {Flavoring}
+      - {Mix-ins}
     - {Liquid}
+  - Simmer into a syrup (with Swirl)
+    - {Fruit}
+    - sugar for the syrup
+    - juice or water with coloring (without any Fruit)
   - {Mix-ins}
 ~~~
