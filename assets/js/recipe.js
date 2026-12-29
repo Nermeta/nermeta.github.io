@@ -51,25 +51,30 @@
   }
   // put what is picked into the plan; a step left with nothing to do is skipped
   const fill = () => {
-    const used = new Set(), one = p => ({ text: p.what + (p.info ? ', ' + p.info : ''), in: [] }), cooked = p => p.prep ? { text: p.prep, in: [one(p)] } : one(p);
+    const used = new Set(), one = p => ({ text: p.what + (p.info ? ', ' + p.info : ''), name: p.what, in: [] }), cooked = p => p.prep ? { text: p.prep, name: p.what, in: [one(p)] } : one(p);
+    const pass = list => list.map(x => (x.tag ? { ...x, passed: true } : x)), shared = new Set();
     const walk = n => {
+      const got = into(n), tag = /^\{.+\}$/.test(n.text) && slots(n.text).length > 1 && low(n.text); if (!tag || !got.length) return got;
+      shared.add(tag); return got.map(x => ({ ...x, tag, name: x.name || x.text }));
+    };
+    const into = n => {
       const slot = n.text.match(/^\{(.+)\}$/);
-      if (n.when && !happens(n)) return n.in.filter(c => c.in.length || (/^\{.+\}$/.test(c.text) && slots(c.text).length < 2)).flatMap(walk); // handed on
+      if (n.when && !happens(n)) return n.in.filter(c => c.in.length || (/^\{.+\}$/.test(c.text) && (slots(c.text).length < 2 || !slots(c.text).some(happens)))).flatMap(c => pass(walk(c))); // handed on
       if (slot) {
         if (low(slot[1]) === 'anything else') { used.add('extra'); return extra.map(x => ({ text: sized(x), in: [] })); }
         const row = rows.find(r => low(r.name) === low(slot[1])), box = !row && boxOf(slot[1]);
         if (box) return got(box[0]).filter(p => p.o === box[1]).map(cooked);
         if (!row) return [{ text: slot[1], in: [] }];
-        if (row.rule === 'pick one' && !row.optional && !row.on.size) return [{ text: `${row.name}: pick one`, blank: row.name, in: [] }];
+        if (row.rule === 'pick one' && !row.optional && !row.on.size) return [{ text: `${row.name}: pick one`, name: row.name, blank: row.name, in: [] }];
         return got(row).filter(p => !p.o || !alone(p.o)).map(cooked);
       }
       if (!n.in.length) return [{ text: sized(n.text), in: [] }];
       const kids = n.in.flatMap(walk);
-      return !kids.length ? [] : kids.length === 1 && n.in.length > 1 && !n.when && !prepares(n) && Amounts.joins(n.text) ? kids : [{ text: n.text, in: kids }];
+      return !kids.length ? [] : kids.length === 1 && n.in.length > 1 && !n.when && !prepares(n) && Amounts.joins(n.text) ? pass(kids) : [{ text: n.text, in: kids, src: n.src }];
     };
     const roots = plan.flatMap(walk);
     if (extra.length && !used.has('extra') && roots[0]?.in.length) roots[0].in.push(...extra.map(x => ({ text: sized(x), in: [] })));
-    return roots;
+    return Amounts.flow(roots, shared);
   };
   const merge = () => {
     const roots = fill();
@@ -81,7 +86,7 @@
     const draw = (n, r, until) => {
       let y = r;
       for (const c of n.in) { draw(c, y, n.depth); y += c.rows; }
-      const d = cell(r, n.in.length ? 'do' : n.blank ? 'ing blank' : 'ing', n.text, n.rows, 1); if (n.blank) d.dataset.row = n.blank;
+      const d = cell(r, n.in.length ? 'do' : n.blank ? 'ing blank' : 'ing', n.num ? `${n.num}. ${n.text}` : n.text, n.rows, 1); if (n.blank) d.dataset.row = n.blank;
       if (until - n.depth > 1) cell(r, 'gap', '', n.rows, until - n.depth - 1);
     };
     let y = 0; for (const n of roots) { draw(n, y, cols + 1); y += n.rows; }
@@ -131,6 +136,7 @@
     for (const x of n.in) tie(x, n.when ? n : up);
   };
   plan.forEach(n => tie(n));
+  let stepNo = 0; const order = n => { if (!n.in.length) return; n.in.forEach(order); n.src = { no: ++stepNo, holds: n.in.map(c => low(c.text)), many: n.in.length > 1, cond: !!n.when }; }; plan.forEach(order);
   // an ingredient with its own condition belongs to its step, so it goes when that is skipped
   const happens = n => (!n.up || happens(n.up)) && Amounts.met(n.when, w => (w.extra ? extra.length > 0 : w.opt ? w.row.on.has(w.opt) : w.row.rule === 'always' || chosen(w.row).length > 0));
   const slots = text => every.filter(n => low(n.text) === low(text));
