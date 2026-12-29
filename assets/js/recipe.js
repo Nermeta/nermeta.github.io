@@ -235,6 +235,10 @@
   const how = r => { const t = r.rule === 'always' ? '' : r.rule === 'share' ? 'pick any' : r.rule; return r.optional ? `Optional, ${t}` : t && t[0].toUpperCase() + t.slice(1); };
   const says = (r, info) => [how(r), info && r.rule === 'share' ? `${info} in total` : info].filter(Boolean).join(', ');
   const label = r => { const d = el('div', 'rc-label'); d.append(el('b', '', (r.no ? r.no + '. ' : '') + r.name)); const t = says(r, written(r)); if (t) d.append(el('span', '', t)); if (r.only) d.append(el('em', '', r.only)); return d; };
+  const wide = matchMedia('(min-width: 641px)'), foldAll = el('button', 'rc-foldall'); foldAll.type = 'button';
+  const folding = () => rows.filter(r => r.fold), anyOpen = () => folding().some(r => r.el.classList.contains('open'));
+  foldAll.show = () => { foldAll.textContent = anyOpen() ? 'Fold all' : 'Open all'; }; foldAll.onclick = () => { const on = !anyOpen(); for (const r of folding()) { r.touched = true; r.open(on); } };
+  wide.addEventListener('change', () => { for (const r of folding()) if (!r.touched) r.open(wide.matches); }); // turning the phone leaves the ones you set alone
   const chart = live => rows.map(r => {
     const row = el('div', 'rc-row ' + (r.optional ? 'optional' : '')), n = r.opts.length;
     const opts = el('div', 'rc-opts' + (n === 1 || !n ? ' one' : n === 2 || (n === 4 && !r.opts[3].own && low(r.opts[3].name) !== 'my own') ? ' two' : ''));
@@ -256,8 +260,11 @@
     if (live) r.el = row;
     let right = opts; if (live && n && (r.total || free(r))) { right = el('div'); r.meter = el('div', 'rc-share'); right.append(opts, r.meter); }
     const l = label(r); if (!n) l.querySelector('span')?.remove(); else if (live) r.says = l.querySelector('span'); row.append(l, right);
-    // on a phone each row folds up like a drop-down that shows what is picked
-    if (live && n) { const f = el('button', 'rc-fold'); f.type = 'button'; r.fold = f; f.append(el('b', '', (r.no ? r.no + '. ' : '') + r.name), el('span')); f.onclick = () => f.setAttribute('aria-expanded', row.classList.toggle('open')); f.setAttribute('aria-expanded', 'false'); row.prepend(f); row.classList.add('folds'); }
+    // each row folds up like a drop-down that shows what is picked: they start open on a wide screen, folded on a phone
+    if (live && n) { const f = el('button', 'rc-fold'); f.type = 'button'; r.fold = f; f.append(el('b', '', (r.no ? r.no + '. ' : '') + r.name), el('span')); row.prepend(f); row.classList.add('folds');
+      const shut = el('button', 'rc-shut', '▾'); shut.type = 'button'; shut.setAttribute('aria-label', `Fold up ${r.name}`); shut.setAttribute('aria-expanded', 'true'); l.append(shut);
+      r.open = on => { row.classList.toggle('open', on); f.setAttribute('aria-expanded', on); foldAll.show?.(); };
+      const flip = () => { const on = !row.classList.contains('open'); r.touched = true; r.open(on); (on && wide.matches ? shut : f).focus({ preventScroll: true }); }; f.onclick = shut.onclick = flip; r.open(wide.matches); }
     return row;
   });
 
@@ -402,7 +409,7 @@
         start(); name = c.name; for (const i of c.items) { const f = find(i); if (!f) { extra.push(i); continue; } if (f[0].rule === 'pick one') f[0].on.clear(); f[0].on.add(f[1]); if (f[2] && !f[0].total) f[1].mine = f[1].preset = { text: f[2], at: 1 }; else if (f[2]) { const a = Amounts.read(f[2]), w = worth(f[0], f[1]); if (a && w[a.kind]) { f[1].set = a.value * w[a.kind] * times; if (a.show !== f[0].total.show) f[1].show = a.show; } } } paint(); }; bar.append(b); }
       tool.append(bar);
     }
-    made1 = maker(() => paint()); tool.append(made1, ...chart(true));
+    made1 = maker(() => paint()); const boxes = chart(true); if (folding().length > 1) made1.append(foldAll); tool.append(made1, ...boxes);
     if (rows.some(r => r.opts.some(o => o.first))) { const k = el('p', 'rc-key'); k.append(el('i'), 'Shaded boxes need something done first'); tool.append(k); }
     mine = el('section', 'rc-mine'); tool.append(mine);
     ch.at.replaceWith(tool); co?.at.remove(); st?.at.remove(); paint();
