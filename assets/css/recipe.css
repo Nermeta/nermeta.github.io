@@ -35,6 +35,7 @@ button.rc-opt:hover { border-color: var(--lit); }
 .rc-share { margin-top: .6rem; padding: .75rem .9rem; border: 1px solid var(--line); border-radius: 8px; background: #1d1627; }
 .rc-meter { height: 8px; border-radius: 9px; background: #0c0a12; overflow: hidden; } .rc-meter i { display: block; height: 100%; background: var(--lit); transition: width .2s; }
 .rc-used { margin: .4rem 0 .5rem; font-size: .9rem; color: #cfc6de; }
+.rc-opt .changed { color: var(--lit); font-weight: 600; } .rc-opt[aria-pressed=true] .changed { color: #fff; }
 .rc-note { margin: 0 0 .5rem; font-size: .9rem; color: var(--lit); }
 .rc-amt { display: grid; grid-template-columns: minmax(0, 1fr) 2.6rem 10.5rem 2.6rem auto; gap: .4rem; align-items: center; padding: .3rem 0; }
 .rc-amt button, .rc-amt input, .rc-amt select { height: 2.6rem; border: 1px solid var(--line); border-radius: 8px; background: var(--box); color: var(--fg); font: inherit; }
