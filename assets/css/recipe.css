@@ -32,6 +32,13 @@ button.rc-opt:hover { border-color: var(--lit); }
 .rc-opt .first { color: var(--lit); font-style: italic; }
 .rc-opt[aria-pressed=true] { background: var(--deep); border-color: var(--lit); box-shadow: inset 0 0 0 1px var(--lit); }
 .rc-opt[aria-pressed=true] :is(b, span) { color: #fff; }
+.rc-share { margin-top: .6rem; padding: .75rem .9rem; border: 1px solid var(--line); border-radius: 8px; background: #1d1627; }
+.rc-meter { height: 8px; border-radius: 9px; background: #0c0a12; overflow: hidden; } .rc-meter i { display: block; height: 100%; background: var(--lit); transition: width .2s; }
+.rc-used { margin: .4rem 0 .5rem; font-size: .9rem; color: #cfc6de; }
+.rc-note { margin: 0 0 .5rem; font-size: .9rem; color: var(--lit); }
+.rc-amt { display: grid; grid-template-columns: minmax(0, 1fr) 2.6rem 10.5rem 2.6rem auto; gap: .4rem; align-items: center; padding: .3rem 0; }
+.rc-amt button, .rc-amt input, .rc-amt select { height: 2.6rem; border: 1px solid var(--line); border-radius: 8px; background: var(--box); color: var(--fg); font: inherit; }
+.rc-amt button { font-size: 1.2rem; line-height: 1; } .rc-amt button:disabled { opacity: .35; cursor: default; } .rc-amt input { text-align: center; min-width: 0; width: 100%; } .rc-amt select { padding: 0 .5rem; font-size: .88rem; }
 .rc-row.optional .rc-label { background: none; border: 1px dashed var(--line); color: var(--lit); }
 .rc-row.optional .rc-opt { border-style: dashed; }
 .rc-key { color: #b3a8c6; font-size: .9rem; margin: .25rem 0 0; }
@@ -61,6 +68,8 @@ button.rc-opt:hover { border-color: var(--lit); }
 @media (max-width: 640px) {
   .rc-row { grid-template-columns: minmax(0, 1fr); margin-bottom: .5rem; }
   .folds .rc-label, .folds:not(.open) .rc-opts { display: none; }
+  .rc-amt { grid-template-columns: 2.6rem minmax(0, 1fr) 2.6rem auto; } .rc-amt b { grid-column: 1 / -1; }
+  .folds:not(.open) .rc-share { display: none; }
   .rc-fold { display: flex; justify-content: space-between; align-items: center; gap: 1rem; min-height: 48px; padding: .5rem .9rem; border: 1px solid var(--line); border-radius: 8px; background: var(--box) !important; text-align: left; }
   .rc-fold b { color: var(--lit); white-space: nowrap; }
   .rc-fold span { text-align: right; }
