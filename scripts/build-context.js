@@ -120,6 +120,14 @@ function excerpt(content, maxLen = 200) {
 // ---------------------------------------------------------------------------
 const index = { generated_at: new Date().toISOString(), entries: [] };
 
+// Skills by slug. A study session takes its subject, audience and tags from its skill, and is hidden if the skill is.
+const skills = {};
+const logDir = path.join(ROOT, '_learning-logs');
+if (fs.existsSync(logDir)) for (const f of fs.readdirSync(logDir).filter(f => /\.(md|markdown)$/i.test(f))) {
+  const { meta } = parseFrontmatter(fs.readFileSync(path.join(logDir, f), 'utf8'));
+  if (!meta.parent) skills[makeUrl('_learning-logs', f).split('/')[2]] = meta;
+}
+
 for (const { dir, type } of COLLECTIONS) {
   const collDir = path.join(ROOT, dir);
   if (!fs.existsSync(collDir)) continue;
@@ -132,6 +140,8 @@ for (const { dir, type } of COLLECTIONS) {
 
     // Respect public: false
     if (meta.public === false) continue;
+    const skill = type === 'learning-log' && meta.parent ? skills[meta.parent] || {} : null;
+    if (skill && skill.public === false) continue;
 
     // Build the entry — only fields the AI needs
     const entry = {
@@ -151,6 +161,12 @@ for (const { dir, type } of COLLECTIONS) {
       entry.status   = meta.status   || null;
       entry.domain   = meta.domain   || null;
       entry.requires = meta.requires || [];
+      if (skill) {
+        entry.status   = null; // only skills have a status
+        entry.domain   = meta.domain || skill.domain || null;
+        entry.tags     = [...new Set([...entry.tags, ...(skill.tags || [])])];
+        entry.audience = entry.audience.length ? entry.audience : skill.audience || [];
+      }
     }
 
     if (type === 'certification') {

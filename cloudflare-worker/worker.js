@@ -182,7 +182,7 @@ async function buildSystemPrompt(env) {
           if (e.tech_stack?.length) parts.push(`  Tech: ${e.tech_stack.join(', ')}`);
         }
         if (e.type === 'learning-log') {
-          if (e.domain)  parts.push(`  Domain: ${e.domain}, status: ${e.status}`);
+          if (e.domain)  parts.push(`  Domain: ${e.domain}${e.status ? `, status: ${e.status}` : ' (study session notes)'}`);
         }
         return parts.join('\n');
       });
