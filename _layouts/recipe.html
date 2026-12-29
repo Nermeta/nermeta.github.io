@@ -18,4 +18,5 @@ layout: default
   <div class="rc-print" id="rcPrint"></div>
 </main>
 <script src="{{ '/assets/js/amounts.js' | relative_url }}"></script>
-<script src="{{ '/assets/js/recipe.js' | relative_url }}"></script>
+{% if site.data.conversions %}<script>Amounts.custom({{ site.data.conversions | jsonify }});</script>
+{% endif %}<script src="{{ '/assets/js/recipe.js' | relative_url }}"></script>

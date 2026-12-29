@@ -121,10 +121,10 @@
     return { ...v, text: Amounts.scale(v.text, by), map: Object.fromEntries(Object.entries(v.map).map(([k, n]) => [k, n * by])) };
   }
   function asWritten(r, o) {
-    const x = o && (o.base || o.ifs.length) ? o : r, start = sized(swapped(x, x.base || r.base)), plain = { text: start, map: Amounts.holds(start) };
+    const x = o && (o.base || o.ifs.length) ? o : r, start = sized(swapped(x, x.base || r.base)), plain = { text: start, map: Amounts.holds(start, (o || r).name) };
     if (o?.own) return { text: '', map: {} };
     const qs = ratios(x); if (!qs.length || busy.has(x)) return plain;
-    busy.add(x); const v = Amounts.vary(start, qs.map(q => ({ ...q, has: hasNow(q.hit) }))); busy.delete(x);
+    busy.add(x); const v = Amounts.vary(start, qs.map(q => ({ ...q, has: hasNow(q.hit) })), (o || r).name); busy.delete(x);
     return v || plain;
   }
   /** How much of an ingredient is in use, in every unit it can be told in. */
@@ -151,8 +151,8 @@
       if (r.rule !== 'share') continue;
       const was = r.total, is = limitNow(r);
       if (was && is && was.kind !== is.kind) for (const o of r.opts) { // cups to grams: what you set goes along if the box says what a cup weighs
-        const w = Amounts.links(o.own ? '' : o.base, was); o.set = o.set != null && w[is.kind] ? o.set / w[is.kind] : null;
-        if (o.show && !Amounts.shows(Amounts.links(o.own ? '' : o.base, is), is).includes(o.show)) o.show = '';
+        const w = Amounts.links(o.own ? '' : o.base, was, o.name); o.set = o.set != null && w[is.kind] ? o.set / w[is.kind] : null;
+        if (o.show && !Amounts.shows(Amounts.links(o.own ? '' : o.base, is, o.name), is).includes(o.show)) o.show = '';
       }
       r.total = is;
     }
@@ -162,7 +162,7 @@
 
   /* ---- a shared row: o.set is an amount you decided (null: an even share), o.show the unit it is shown in ---- */
   const chosen = r => [...r.on].filter(o => low(o.name) !== 'none');
-  const worth = (r, o) => Amounts.links(o.own ? '' : o.base, r.total);
+  const worth = (r, o) => Amounts.links(o.own ? '' : o.base, r.total, o.name);
   const capOf = (r, o) => { // the most this one can be, in the row's unit
     if (o.own) return Infinity; const i = active(o), a = Amounts.first(sized(i ? Amounts.swap(o.max, i.amt) : o.max)); if (i && Amounts.skipped(i.amt)) return 0;
     const w = worth(r, o); return a && w[a.kind] ? a.value * w[a.kind] : Infinity;
@@ -231,7 +231,7 @@
       type.onchange = () => {
         const a = Amounts.read(type.value, { us: 'tbsp', count: r.total.word }[show] || show);
         if (a && w[a.kind]) { if (a.kind !== 'count' || show === 'count') o.show = a.show; decide(r, o, a.value * w[a.kind]); mark(); }
-        else if (type.value.trim()) r.note = a && a.kind !== 'count' ? `${o.name} can’t be changed between cups and grams, because this recipe doesn’t say what a cup of it weighs.` : `“${type.value.trim()}” isn’t an amount I can read. Try 2 tbsp or ¼ cup.`;
+        else if (type.value.trim()) r.note = a && a.kind !== 'count' ? `${o.name} can’t be changed between cups and grams, because its weight isn’t known here.` : `“${type.value.trim()}” isn’t an amount I can read. Try 2 tbsp or ¼ cup.`;
         setTimeout(paint); // after a button pressed on the way out has had its click
       };
       type.onkeydown = e => { if (e.key === 'Enter') type.blur(); };
@@ -275,7 +275,7 @@
       const type = el('input'); type.type = 'text'; type.dataset.k = 'at' + i; type.value = now.text.slice(0, now.text.length - amt.rest.length).trim() || now.text; type.setAttribute('aria-label', `Amount of ${what}`);
       type.onchange = () => {
         const a = Amounts.first(Amounts.swap(type.value.trim() && now.text, type.value));
-        if (a && a.value > 0 && now.map[a.kind]) change(a.value / now.map[a.kind]); else adjustNote = a && a.value > 0 ? `${what} can’t be changed between cups and grams, because this recipe doesn’t say what a cup of it weighs.` : `“${type.value.trim()}” isn’t an amount I can read. Try ¾ cup or 30 g.`;
+        if (a && a.value > 0 && now.map[a.kind]) change(a.value / now.map[a.kind]); else adjustNote = a && a.value > 0 ? `${what} can’t be changed between cups and grams, because its weight isn’t known here.` : `“${type.value.trim()}” isn’t an amount I can read. Try ¾ cup or 30 g.`;
         setTimeout(paint);
       };
       type.onkeydown = e => { if (e.key === 'Enter') type.blur(); };
