@@ -133,7 +133,7 @@ Lemon Blueberry: Cream Cheese, White Sugar, Half and Half, Lemon Zest, Blueberri
 ~~~
 
 ~~~ steps
-- Fold in the syrup, then freeze (with Swirl)
+- Fold in the syrup, add to pint, freeze, Spin on Ice Cream (with Swirl)
   - Whip to stiff peaks (with Swirl)
     - Add, Respin on Add-in (with any Mix-ins) (without Swirl)
       - Top off pint, Freeze, Spin on Ice Cream Setting (without Swirl)
