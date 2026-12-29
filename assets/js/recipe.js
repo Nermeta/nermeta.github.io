@@ -34,7 +34,13 @@
   /* ---- how much to make: every amount is multiplied by `times` ---- */
   let times = 1, makes = { n: 1, word: 'batch' };
   const sized = text => Amounts.scale(text, times);
-  const counted = n => { const w = makes.word; return n > 1.01 ? (/s$/.test(w) ? w : /(ch|sh|x)$/.test(w) ? w + 'es' : w.replace(/f$/, 'v') + (/f$/.test(w) ? 'es' : 's')) : w.replace(/([^s])s$/, '$1'); };
+  // "1 pint" stays a pint: the number and your own words, never turned into teaspoons
+  const yieldOf = text => {
+    const t = String(text || '').trim(), m = t.match(/^[\d\s./¼½¾⅓⅔⅛⅜⅝⅞]+/), y = m && Amounts.first(m[0]), rest = m && t.slice(m[0].length).trim(); if (!y || !(y.value > 0) || /^(?:to|-|–)\s*[\d¼½¾⅓⅔⅛⅜⅝⅞]/.test(rest)) return null;
+    const w = rest.match(/^(.*?)(\s+(?:of|with|in)\s.*|\s*[(,+].*)?$/); return { n: y.value, word: w[1] || 'batch', more: w[2] || '' };
+  };
+  const plural = (w, n) => /(?:^|\s)(?:fl\.? ?oz|oz|g|kg|ml|l|lbs?|tbsp|tsp|c)\.?$/i.test(w) ? w : n > 1.01 ? (/s$/.test(w) ? w : /(ch|sh|x)$/.test(w) ? w + 'es' : w.replace(/f$/, 'v') + (/f$/.test(w) ? 'es' : 's')) : w.replace(/([^s])s$/, '$1');
+  const counted = n => plural(makes.word, n) + (makes.more ? makes.more.replace(/[\d¼½¾⅓⅔⅛⅜⅝⅞][\d\s./¼½¾⅓⅔⅛⅜⅝⅞]*(?=\s*[a-z])/gi, x => { const y = Amounts.first(x.trim()); return y ? Amounts.say(y.value * times, 'each') + (/\s$/.test(x) ? ' ' : '') : x; }) : '');
   const amountMade = () => `${Amounts.say(makes.n * times, 'each')} ${counted(makes.n * times)}`;
 
   /* ---- steps: a table where ingredients on the left merge as you move right ---- */
@@ -104,7 +110,7 @@
     const o = l.match(/^\s*- ([^:]+)(?::\s*(.*))?$/);
     if (o) { const prep = /\s*\(([^():]+?) first\)/i, info = o[2] || ''; rows.at(-1).opts.push({ name: o[1].trim(), info: info.replace(prep, ''), prep: (info.match(prep) || [])[1] || '' }); continue; }
     const r = l.match(/^(.+?)(?:\s*\(((?:pick one|pick any|optional|share|yield)(?:,\s*(?:optional|method))*)\))?\s*(?::\s*(.*))?$/i), said = r[2] ? low(r[2]).split(/,\s*/) : ['always'], optional = said.includes('optional'), method = said.includes('method'), rule = said[0] === 'optional' ? 'pick any' : said[0];
-    if (rule === 'yield') { const y = Amounts.first(r[3]); if (y && y.value > 0) makes = y.word ? { n: y.value, word: y.word + (y.rest ? ' ' + y.rest : '') } : { n: y.value, word: y.rest || 'batch' }; continue; }
+    if (rule === 'yield') { makes = yieldOf(r[3]) || makes; continue; }
     rows.push({ name: r[1].trim(), rule, optional, method, info: r[3] || '', opts: [], on: new Set(), total: rule === 'share' ? Amounts.limit(r[3]) : null });
   }
   let step = 0; for (const r of rows) if (!r.optional) r.no = ++step;
