@@ -198,6 +198,19 @@
     "image": null
   },
   {
+    "id": "nav-recipes",
+    "patterns": ["\\brecipes?\\b", "\\bcooking\\b", "\\bculinary\\b"],
+    "pages": ["*"],
+    "excludePages": ["/tutorials/"],
+    "action": { "type": "navigate_to", "params": { "url": "/tutorials/" } },
+    "home_message": "Wynter's recipes are in [Explorations](/tutorials/): pick your ingredients and print the chart.",
+    "collection": "tutorials",
+    "collection_filter": { "topic": "Cooking" },
+    "collection_limit": 4,
+    "chip": null,
+    "image": null
+  },
+  {
     "id": "nav-tutorials",
     "patterns": ["\\bexplorations?\\b", "\\btutorials?\\b", "\\bguides?\\b", "how.?to"],
     "pages": ["*"],
@@ -287,6 +300,14 @@
     "pages": ["/tutorials/"],
     "action": { "type": "filter_cards", "params": { "difficulty": "expert" } },
     "chip": "♥ Expert",
+    "image": null
+  },
+  {
+    "id": "tutorials-recipes",
+    "patterns": ["\\brecipes?\\b", "\\bcooking\\b", "\\bfood\\b"],
+    "pages": ["/tutorials/"],
+    "action": { "type": "filter_cards", "params": { "topic": "Cooking" } },
+    "chip": null,
     "image": null
   },
   {
