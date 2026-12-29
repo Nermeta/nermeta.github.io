@@ -124,6 +124,12 @@ Mix-ins (share, optional): 1/4 cup
 
 ~~~ combinations
 Carrot Cake: Cream Cheese, Light Brown Sugar, Carrot, Half and Half, Ground Cinnamon
+Sweet Potato Pie: Light Brown Sugar, Sweet Potato, Half and Half, Ground Cinnamon, Graham Crackers
+Caramel Pretzel: Egg, Dark Brown Sugar, Half and Half, Carmel Sauce, Pretzels
+Mint Chip: Cream Cheese, White Sugar, Spinach, Half and Half, Mint Extract, Mini Chocolate Chips
+Pumpkin Pie: Condensed Milk, Pumpkin, Half and Half, Ground Cinnamon, Ground Ginger, Vanilla Extract
+Peanut Butter and Jelly: Condensed Milk, Half and Half, Jelly, Peanut Butter, Peanuts
+Lemon Blueberry: Cream Cheese, White Sugar, Half and Half, Lemon Zest, Blueberries
 ~~~
 
 ~~~ steps
@@ -132,7 +138,7 @@ Carrot Cake: Cream Cheese, Light Brown Sugar, Carrot, Half and Half, Ground Cinn
     - Add, Respin on Add-in (with any Mix-ins) (without Swirl)
       - Top off pint, Freeze, Spin on Ice Cream Setting (without Swirl)
         - Mix and add to pint (without Swirl)
-          - Soften and Mix
+          - Soften and Mix (with Cream Cheese)
             - {Cream Cheese}
             - {Sweetener}
           - Cook into Custard
