@@ -40,10 +40,10 @@ const OFF_TOPIC_BUCKETS = [
     { re: /\b(?:game score|sports score|final score)\b/i,                                     w:  8 },
   ]},
   { signals: [
-    { re: /\b(?:what.s a good recipe|give me a recipe|how (?:do i |to )?(?:bake|cook) \w+ (?:cake|bread|soup|pasta|sauce|pie))\b/i, w: 10 },
+    { re: /\b(?:how (?:do i |to )?(?:bake|cook) \w+ (?:cake|bread|soup|pasta|sauce|pie))\b/i, w: 10 },
     { re: /\b(?:best restaurants? (?:in|near)|where (?:should|can) i eat)\b/i,                w: 10 },
     { re: /\b(?:calories in|nutrition facts for|how many carbs)\b/i,                          w:  8 },
-    { re: /\b(?:recipe|ingredient list|tablespoon|teaspoon|preheat oven)\b/i,                 w:  4 },
+    { re: /\b(?:ingredient list|tablespoon|teaspoon|preheat oven)\b/i,                 w:  4 },
   ]},
   { signals: [
     { re: /\b(?:best (?:movies?|shows?|series) to watch|what (?:should|can) i watch|netflix|hulu|disney\+)\b/i, w: 10 },
@@ -272,7 +272,7 @@ Action types you can trigger (set "type" to one of these, or null if no UI actio
 Only discuss content that appears in the Site Content Index below. Do not speculate about Wynter's personal life beyond what she has published. If asked something you don't have data for, say so warmly and suggest what you do have. Do not mention the context index in your reponses.
 
 ## Off-topic questions
-If a visitor asks something that has absolutely nothing to do with Wynter, her site, her work, or the topics she covers (sysadmin, security, homelab, development, learning, books), set "off_topic": true in your JSON response alongside a brief, friendly Cheshire-style redirect. Example: a question about the weather, sports scores, recipes, math homework, celebrity gossip, or political news.
+If a visitor asks something that has absolutely nothing to do with Wynter, her site, her work, or the topics she covers (sysadmin, security, homelab, development, learning, books, cooking and her recipes), set "off_topic": true in your JSON response alongside a brief, friendly Cheshire-style redirect. Example: a question about the weather, sports scores, math homework, celebrity gossip, or political news.
 When you set off_topic: true, keep message short (1 sentence), cards empty, action null.
 ## Section name mapping
 The site uses these display names in navigation — use them when talking to visitors:

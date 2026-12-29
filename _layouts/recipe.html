@@ -1,0 +1,22 @@
+---
+layout: default
+---
+{% comment %}
+  recipe.html: a recipe in Explorations. assets/js/recipe.js draws the boxes and the merging table from the Markdown,
+  and describes how to write them. Without scripts the page shows the same recipe as plain text.
+{% endcomment %}
+<link rel="stylesheet" href="{{ '/assets/css/recipe.css' | relative_url }}">
+<main class="rc" id="main-content">
+  <header class="rc-head">
+    <a class="rc-back" href="{{ '/tutorials/' | relative_url }}">← Explorations</a>
+    <h1>{{ page.title }}</h1>
+    {% if page.summary %}<p class="rc-sum">{{ page.summary }}</p>{% endif %}
+    {% if page.skill %}{% assign skill = site.learning-logs | where: "slug", page.skill | first %}{% endif %}
+    {% if skill %}<p class="rc-skill">Part of <a href="{{ skill.url | relative_url }}">{{ skill.title }}</a> in the Garden</p>{% endif %}
+  </header>
+  <article class="rc-body" id="rcBody" data-title="{{ page.title | escape }}">{{ content }}</article>
+  <div class="rc-print" id="rcPrint"></div>
+</main>
+<script src="{{ '/assets/js/amounts.js' | relative_url }}"></script>
+{% if site.data.conversions %}<script>Amounts.custom({{ site.data.conversions | jsonify }});</script>
+{% endif %}<script src="{{ '/assets/js/recipe.js' | relative_url }}"></script>

@@ -140,19 +140,20 @@ for (const { dir, type } of COLLECTIONS) {
 
     // Respect public: false
     if (meta.public === false) continue;
+    const recipe = meta.layout === 'recipe';
     const skill = type === 'learning-log' && meta.parent ? skills[meta.parent] || {} : null;
     if (skill && skill.public === false) continue;
 
     // Build the entry — only fields the AI needs
     const entry = {
-      type:       meta.type       || type,
+      type:       recipe ? type : meta.type || type,
       title:      meta.title      || filename,
       url:        type === 'certification' ? '/certifications/' : makeUrl(dir, filename), // certifications have no page of their own
       date:       meta.date       || null,
       topic:      meta.topic      || null,
       tags:       meta.tags       || [],
       audience:   meta.audience   || [],
-      summary:    meta.summary    || excerpt(content),
+      summary:    meta.summary    || excerpt(content.replace(/^~~~[\s\S]*?^~~~ *$/gm, '')), // without a recipe's charts
     };
 
     // Type-specific fields
@@ -199,6 +200,13 @@ for (const { dir, type } of COLLECTIONS) {
       entry.difficulty     = meta.difficulty     || null;
       entry.tech_stack     = meta.tech_stack     || [];
       entry.estimated_read = meta.estimated_read || null;
+      if (recipe) { // like a study session, a recipe takes its audience and tags from its skill
+        const from = skills[meta.skill] || {}, names = (content.match(/^~~~ *combinations *\n([\s\S]*?)^~~~/m) || [])[1] || '';
+        entry.recipe       = true;
+        entry.combinations = names.split('\n').map(l => l.split(':')[0].trim()).filter(Boolean);
+        entry.tags         = [...new Set([...entry.tags, ...(from.tags || [])])];
+        entry.audience     = entry.audience.length ? entry.audience : from.audience || [];
+      }
     }
 
     if (type === 'writeup') {

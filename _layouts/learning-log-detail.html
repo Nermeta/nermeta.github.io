@@ -107,6 +107,26 @@ layout: default
 
     </article>
 
+    {% assign recipes = site.tutorials | where: "skill", page_slug | where_exp: "r", "r.public != false" | sort: "title" %}
+    {% if recipes.size > 0 %}
+    <section class="ll-sessions-section" aria-label="Recipes">
+      <h2 class="ll-sessions-heading">
+        <span class="ll-sessions-heading-text">Recipes</span>
+        <span class="ll-sessions-count">{{ recipes.size }}</span>
+      </h2>
+      <ul class="ll-sessions-list">
+        {% for recipe in recipes %}
+        <li class="ll-session-card">
+          <a class="ll-session-card-link" href="{{ recipe.url | relative_url }}">
+            <div class="ll-session-card-top"><span class="ll-session-card-title">{{ recipe.title }}</span></div>
+            {% if recipe.summary %}<p class="ll-session-card-summary">{{ recipe.summary }}</p>{% endif %}
+          </a>
+        </li>
+        {% endfor %}
+      </ul>
+    </section>
+    {% endif %}
+
     {% if child_sessions.size > 0 %}
     <section class="ll-sessions-section" aria-label="Session logs">
       <h2 class="ll-sessions-heading">

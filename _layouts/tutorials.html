@@ -6,11 +6,11 @@ layout: default
   <header class="collection-header">
     <h1 class="collection-title">{{ page.title }}</h1>
     {% assign tutorials = site.tutorials | where_exp: "doc", "doc.public != false" %}
-    <p class="collection-count">{{ tutorials.size }} field notes</p>
+    <p class="collection-count">{{ tutorials.size }} {% if tutorials.size == 1 %}guide{% else %}guides{% endif %}</p>
   </header>
 
   <!-- Filter bar -->
-  <div class="tut-filters" role="group" aria-label="Filter tutorials">
+  <div class="tut-filters" role="group" aria-label="Filter guides">
 
     <div class="tut-filter-group">
       <span class="tut-filter-label">Difficulty</span>
@@ -70,7 +70,7 @@ layout: default
   <!-- Card deck -->
   {% assign sorted = tutorials | sort: 'date' | reverse %}
   {% if sorted.size > 0 %}
-  <div class="tut-deck" id="tut-deck" aria-label="Tutorial cards">
+  <div class="tut-deck" id="tut-deck" aria-label="Guides and recipes">
     {% for doc in sorted %}
     {% assign diff = doc.difficulty | downcase %}
     {% if diff == "novice" %}
@@ -88,6 +88,10 @@ layout: default
     {% else %}
       {% assign suit = "·" %}
       {% assign suit_class = "suit-unknown" %}
+    {% endif %}
+    {% if doc.layout == "recipe" %}
+      {% capture suit %}<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM17 10h1.5a2.5 2.5 0 0 1 0 6H17M8 6V4M12.5 6V4"/></svg>{% endcapture %}
+      {% assign suit_class = "suit-recipe" %}
     {% endif %}
 
     <a class="tut-card {{ suit_class }}"
@@ -134,7 +138,7 @@ layout: default
     {% endfor %}
   </div>
 
-  <p class="tut-empty" id="tut-empty" hidden>No field notes match that filter — try a different combination.</p>
+  <p class="tut-empty" id="tut-empty" hidden>No guides match that filter — try a different combination.</p>
 
   {% else %}
   <p style="color:var(--fg-muted)">Nothing here yet — check back soon.</p>
@@ -296,12 +300,14 @@ layout: default
 .suit-apprentice { --card-accent: var(--apprentice); }
 .suit-journeyman { --card-accent: var(--journeyman); }
 .suit-expert     { --card-accent: var(--expert); }
+.suit-recipe     { --card-accent: #ff9dbf; }
 
 /* Faint colored top edge */
 .suit-novice::before,
 .suit-apprentice::before,
 .suit-journeyman::before,
-.suit-expert::before {
+.suit-expert::before,
+.suit-recipe::before {
   content: '';
   position: absolute;
   top: 0; left: 0; right: 0;

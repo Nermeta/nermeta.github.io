@@ -1,0 +1,119 @@
+/* Recipe pages: rows of boxes, the merging table and their printed versions. Also used by the Studio's preview. */
+.rc { width: 100%; min-width: 0; --deep: #a02a58; --line: #7d3355; --lit: #ffb3cd; --box: #17131f; max-width: 1000px; margin: 0 auto; padding: calc(var(--nav-height) + 2rem) 1.25rem 5rem; }
+.rc-head h1 { font-family: var(--font-display); font-size: clamp(1.8rem, 5vw, 2.7rem); line-height: 1.2; color: var(--lit); margin: .6rem 0 .4rem; }
+.rc-back, .rc-skill a { color: var(--aqua); }
+.rc-sum, .rc-skill { color: #b3a8c6; margin: .2rem 0; line-height: 1.6; }
+.rc-body { margin-top: 1.5rem; }
+.rc-body > h2 { font-size: 1.25rem; margin: 2.25rem 0 .6rem; color: var(--fg); }
+.rc-body { line-height: 1.7; }
+.rc button { font: inherit; color: inherit; cursor: pointer; }
+.rc :focus-visible { outline: 2px solid var(--aqua); outline-offset: 2px; }
+
+.rc-combos { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0 0 1.5rem; }
+.rc-combos button { min-height: 42px; padding: 0 1rem; border-radius: 999px; border: 1px solid var(--line); background: none; font-weight: 600; }
+.rc-combos button[aria-pressed=true] { background: var(--deep); border-color: var(--lit); color: #fff; }
+
+.rc-row { display: grid; grid-template-columns: 9rem 1fr; gap: .5rem; margin-bottom: .75rem; }
+.rc-label { background: var(--deep); color: #fff; border-radius: 8px; padding: .75rem; display: flex; flex-direction: column; justify-content: center; line-height: 1.3; }
+.rc-label b { font-size: 1.08rem; }
+.rc-label span { font-size: .88rem; }
+.rc-opts { display: grid; grid-template-columns: repeat(6, 1fr); gap: .5rem; }
+.rc-opts > * { grid-column: span 2; }
+.rc-opts.two > * { grid-column: span 3; }
+.rc-opts.one > * { grid-column: span 6; }
+.rc-opt { text-align: left; border: 1px solid var(--line); border-radius: 8px; background: var(--box); padding: .55rem .75rem; line-height: 1.35; min-height: 56px; display: flex; flex-direction: column; justify-content: center; }
+.rc-opt b { color: var(--fg); }
+.rc-opt span { color: #b3a8c6; font-size: .9rem; }
+.rc-own { flex-direction: row; align-items: center; justify-content: flex-start; gap: .6rem; }
+.rc-own input { flex: 1; min-width: 0; font: inherit; color: #fff; background: none; border: 0; border-bottom: 1px solid var(--lit); padding: .3rem 0; }
+.rc-opts > .fill2 { grid-column: span 4; }
+button.rc-opt:hover { border-color: var(--lit); }
+.rc-opt.prep { background: #33172a; }
+.rc-opt .first { color: var(--lit); font-style: italic; }
+.rc-opt[aria-pressed=true] { background: var(--deep); border-color: var(--lit); box-shadow: inset 0 0 0 1px var(--lit); }
+.rc-opt[aria-pressed=true] :is(b, span) { color: #fff; }
+.rc-share { margin-top: .6rem; padding: .75rem .9rem; border: 1px solid var(--line); border-radius: 8px; background: #1d1627; }
+.rc-meter { height: 8px; border-radius: 9px; background: #0c0a12; overflow: hidden; } .rc-meter i { display: block; height: 100%; background: var(--lit); transition: width .2s; }
+.rc-used { margin: .4rem 0 .5rem; font-size: .9rem; color: #cfc6de; }
+.rc-opt .changed { color: var(--lit); font-weight: 600; } .rc-opt[aria-pressed=true] .changed { color: #fff; }
+.rc-makes { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; margin: 0 0 1.1rem; }
+.rc-makes button, .rc-makes input { height: 2.6rem; min-width: 2.6rem; border: 1px solid var(--line); border-radius: 8px; background: var(--box); color: var(--fg); font: inherit; cursor: pointer; } .rc-makes input { width: 4rem; text-align: center; cursor: text; }
+.rc-makes .plain { border-color: transparent; background: none; color: var(--lit); text-decoration: underline; } .rc-makes button:disabled { opacity: .35; } .rc-makes [hidden] { display: none; } .rc-makes small { color: #cfc6de; }
+.rc-amt b small { color: #cfc6de; font-weight: 400; white-space: nowrap; }
+.rc-adjust { margin-top: 1rem; } .rc-adjust summary { cursor: pointer; color: var(--lit); min-height: 2rem; } .rc-adjust .rc-amt { grid-template-columns: minmax(0, 1fr) 2.6rem 10.5rem 2.6rem; }
+.rc-keep { display: flex; align-items: center; gap: .55rem; margin: .4rem 0 .6rem; cursor: pointer; } .rc-keep input { width: 1.15rem; height: 1.15rem; accent-color: var(--lit); }
+.rc-note { margin: 0 0 .5rem; font-size: .9rem; color: var(--lit); }
+.rc-amt { display: grid; grid-template-columns: minmax(0, 1fr) 2.6rem 10.5rem 2.6rem auto; gap: .4rem; align-items: center; padding: .3rem 0; }
+.rc-amt button, .rc-amt input, .rc-amt select { height: 2.6rem; border: 1px solid var(--line); border-radius: 8px; background: var(--box); color: var(--fg); font: inherit; }
+.rc-amt button { font-size: 1.2rem; line-height: 1; } .rc-amt button:disabled { opacity: .35; cursor: default; } .rc-amt input { text-align: center; min-width: 0; width: 100%; } .rc-amt select { padding: 0 .5rem; font-size: .88rem; }
+.rc-row.optional .rc-label { background: none; border: 1px dashed var(--line); color: var(--lit); }
+.rc-row.optional .rc-opt { border-style: dashed; }
+.rc-key { color: #b3a8c6; font-size: .9rem; margin: .25rem 0 0; }
+.rc-key i { display: inline-block; width: 1.1em; height: 1.1em; vertical-align: -.2em; margin-right: .4em; border-radius: 4px; background: #33172a; border: 1px solid var(--line); }
+
+.rc-mine { margin: 1.75rem 0 0; padding: 1.25rem 1.5rem; border-radius: 12px; background: #1d1627; }
+.rc-mine h2 { margin: 0 0 .5rem; font-size: 1.25rem; color: var(--lit); }
+.rc-mine ul { margin: 0 0 .75rem; padding-left: 1.2rem; }
+.rc-mine li span { color: #b3a8c6; }
+.rc-todo { color: #ffd27a; margin: 0 0 .75rem; }
+.rc-acts { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1rem; }
+.rc-acts button { min-height: 44px; padding: 0 1.1rem; border-radius: 8px; border: 1px solid var(--lit); background: none; font-weight: 600; }
+.rc-acts button.main { background: var(--lit); color: #2a0d1b; }
+
+.rc-scroll { overflow-x: auto; max-width: 100%; }
+.rc-tool, .rc-mine, .rc-body { min-width: 0; }
+.rc-steps { border-collapse: separate; border-spacing: 4px; margin: 0 -4px; width: calc(100% + 8px); min-width: 520px; line-height: 1.35; }
+.rc-steps tr td { border: 1px solid var(--line) !important; border-radius: 6px; padding: .55rem .75rem; }
+.rc-steps tr .blank { border: 1px dashed #ffd27a !important; color: #ffd27a; }
+.rc-steps .pre { text-align: center; background: #221a2d; }
+.rc-steps .ing { background: var(--box); width: 38%; }
+.rc-steps .do { text-align: center; font-weight: 700; color: #fff; background: var(--deep); }
+.rc-steps tr .gap { border: 0 !important; background: none; }
+
+.rc-fold { display: none; }
+.rc-print { display: none; }
+@media (max-width: 640px) {
+  .rc-row { grid-template-columns: minmax(0, 1fr); margin-bottom: .5rem; }
+  .folds .rc-label, .folds:not(.open) .rc-opts { display: none; }
+  .rc-amt { grid-template-columns: 2.6rem minmax(0, 1fr) 2.6rem auto; } .rc-amt b { grid-column: 1 / -1; }
+  .folds:not(.open) .rc-share { display: none; } .rc-adjust .rc-amt { grid-template-columns: 2.6rem minmax(0, 1fr) 2.6rem; }
+  .rc-fold { display: flex; justify-content: space-between; align-items: center; gap: 1rem; min-height: 48px; padding: .5rem .9rem; border: 1px solid var(--line); border-radius: 8px; background: var(--box) !important; text-align: left; }
+  .rc-fold b { color: var(--lit); white-space: nowrap; }
+  .rc-fold span { text-align: right; }
+  .rc-fold span::after { content: ' ▾'; color: var(--lit); }
+  .open .rc-fold span::after { content: ' ▴'; }
+  .rc-mine { padding: 1rem; }
+  .rc-steps { font-size: .9rem; min-width: 480px; }
+  .rc-label { flex-direction: row; justify-content: space-between; align-items: baseline; padding: .55rem .75rem; }
+  .rc-opts > *, .rc-opts.two > * { grid-column: span 3; }
+  .rc-opts > .rc-own { grid-column: 1 / -1; }
+}
+@media print {
+  @page { margin: 11mm; }
+  html, body { background: #fff !important; }
+  #stars, #twinkles, .site-header, .site-footer, .floating-chat, .accent-rail, .rc-head, .rc-body { display: none !important; }
+  .page-wrapper { display: block; min-height: 0; }
+  .rc { padding: 0 1px; max-width: none; --box: #fff; }
+  .rc-print { display: block; color: #111; font-size: 10.5pt; line-height: 1.4; }
+  .rc-print * { color: #111 !important; transition: none !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .rc-print h1 { font-family: var(--font-display); font-size: 22pt; line-height: 1.2; margin: 0 0 1mm; color: var(--deep) !important; }
+  .rc-print h2 { font-size: 12.5pt; margin: 4mm 0 1.5mm; color: var(--deep) !important; }
+  .rc-print p { margin: 0 0 2mm; }
+  .rc-print .rc-row { grid-template-columns: 30mm 1fr; gap: 1.5mm; margin-bottom: 2.5mm; break-inside: avoid; }
+  .rc-print .rc-opts { gap: 1.5mm; }
+  .rc-print .rc-opts > * { grid-column: span 2; } .rc-print .rc-opts > .fill2 { grid-column: span 4; } .rc-print .rc-opts.two > * { grid-column: span 3; } .rc-print .rc-opts.one > * { grid-column: span 6; }
+  .rc-print .rc-label { flex-direction: column; justify-content: center; align-items: flex-start; padding: 2mm; }
+  .rc-print .rc-label * { color: #fff !important; font-size: 10pt; } .rc-print .rc-label b { font-size: 11.5pt; }
+  .rc-print .optional .rc-label * { color: var(--deep) !important; }
+  .rc-print .rc-opt { min-height: 0; padding: .8mm 2mm; line-height: 1.3; border-color: var(--deep); background: #fff; box-shadow: none; }
+  .rc-print .rc-opt span { font-size: 9pt; }
+  .rc-print .rc-opt.prep { background: #fbe6ee; }
+  .rc-print .pairs { background: #fbe6ee; border-radius: 3mm; padding: 3mm 4mm; columns: 2; column-gap: 8mm; }
+  .rc-print .pairs div { break-inside: avoid; margin-bottom: 1.4mm; line-height: 1.25; font-size: 9pt; }
+  .rc-print .list { list-style: none; padding: 0; margin: 0; font-size: 12pt; }
+  .rc-print .list li { padding: 1.6mm 0; border-bottom: 1px solid #ddd; }
+  .rc-print .list li::before { content: ''; display: inline-block; width: 3.6mm; height: 3.6mm; border: 1.2px solid #111; border-radius: .8mm; margin-right: 3mm; vertical-align: -.5mm; }
+  .rc-print .rc-steps { min-width: 0; width: 100%; margin: 3mm 0 0; border-collapse: separate; border-spacing: 1mm; font-size: 11pt; }
+  .rc-print .rc-steps tr td { border-color: var(--deep) !important; background: #fff; }
+  .rc-print .rc-steps tr .do { background: #fbe6ee; }
+}

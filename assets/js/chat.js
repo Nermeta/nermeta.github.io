@@ -339,7 +339,7 @@ function sanitizeInput(str) {
 
 /**
  * isOffTopic — returns true when a message is clearly unrelated to the site.
- * Catches weather, sports, recipes, math homework, celebrity gossip, etc.
+ * Catches weather, sports, math homework, celebrity gossip, etc.
  * NOT exhaustive — the worker's system prompt adds a second layer.
  */
 /**
@@ -373,10 +373,10 @@ const OFF_TOPIC_BUCKETS = [
   {
     name: 'food',
     signals: [
-      { re: /\b(?:what.s a good recipe|give me a recipe|how (?:do i |to )?(?:bake|cook) \w+ (?:cake|bread|soup|pasta|sauce|pie))\b/i, w: 10 },
+      { re: /\b(?:how (?:do i |to )?(?:bake|cook) \w+ (?:cake|bread|soup|pasta|sauce|pie))\b/i, w: 10 },
       { re: /\b(?:best restaurants? (?:in|near)|where (?:should|can) i eat)\b/i,                w: 10 },
       { re: /\b(?:calories in|nutrition facts for|how many carbs)\b/i,                          w:  8 },
-      { re: /\b(?:recipe|ingredient list|tablespoon|teaspoon|preheat oven)\b/i,                 w:  4 },
+      { re: /\b(?:ingredient list|tablespoon|teaspoon|preheat oven)\b/i,                 w:  4 },
     ],
   },
   {
