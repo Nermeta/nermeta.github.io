@@ -74,6 +74,7 @@ Flavoring (pick any)
 - Lemon Zest: 1 Tbsp
 - Maple Extract: 1 tsp
 - Marshmallow paste: 5 Tbsp
+- Matcha
 - Mint Extract: 1 tsp
 - Nutella: 1/3 cup
 - Nutmeg: 1 tsp
@@ -124,6 +125,13 @@ Mix-ins (share, optional): 1/4 cup
 
 ~~~ combinations
 Carrot Cake: Cream Cheese, Light Brown Sugar, Carrot, Half and Half, Ground Cinnamon
+Sweet Potato Pie: Light Brown Sugar, Sweet Potato, Half and Half, Ground Cinnamon, Graham Crackers
+Matcha White Chocolate: White Sugar, Coconut Milk, Matcha, White Chocolate
+Caramel Pretzel: Egg, Dark Brown Sugar, Half and Half, Carmel Sauce, Pretzels
+Mint Chip: Cream Cheese, White Sugar, Spinach, Half and Half, Mint Extract, Mini Chocolate Chips
+Pumpkin Pie: Condensed Milk, Pumpkin, Half and Half, Ground Cinnamon, Ground Ginger, Vanilla Extract
+Peanut Butter and Jelly: Condensed Milk, Half and Half, Jelly, Peanut Butter, Peanuts
+Lemon Blueberry: Cream Cheese, White Sugar, Half and Half, Lemon Zest, Blueberries
 ~~~
 
 ~~~ steps
