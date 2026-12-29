@@ -150,5 +150,6 @@ Carrot Cake: Cream Cheese, Light Brown Sugar, Carrot, Half and Half, Ground Cinn
         - {Red Hot Candy}
         - {Liquid}
       - {Flavoring}
+    - {Liquid}
   - {Mix-ins}
 ~~~
