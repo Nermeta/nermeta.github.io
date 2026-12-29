@@ -117,6 +117,10 @@
   const busy = new Set(); // two amounts that follow each other: the second look uses the written amount
   /** An ingredient's amount now: { text, map }, `map` being what it holds of each kind of unit. */
   function amountOf(r, o) {
+    const v = asWritten(r, o), by = (o || r).by || 1; if (by === 1) return v; // changed by hand, on its own
+    return { ...v, text: Amounts.scale(v.text, by), map: Object.fromEntries(Object.entries(v.map).map(([k, n]) => [k, n * by])) };
+  }
+  function asWritten(r, o) {
     const x = o && (o.base || o.ifs.length) ? o : r, start = sized(swapped(x, x.base || r.base)), plain = { text: start, map: Amounts.holds(start) };
     if (o?.own) return { text: '', map: {} };
     const qs = ratios(x); if (!qs.length || busy.has(x)) return plain;
@@ -178,7 +182,7 @@
     if (big && r.total.value - chosen(r).reduce((t, o) => t + (o.set ?? 0), 0) < open * Amounts.step(r.total) - 1e-6) big.set = null;
   };
   let extra = [], name = '';
-  const start = () => { for (const r of rows) { r.on.clear(); for (const o of r.opts) { o.set = null; o.show = ''; } const none = r.rule === 'pick one' && r.opts.find(o => low(o.name) === 'none'); if (none) r.on.add(none); } extra = []; };
+  const start = () => { for (const r of rows) { r.on.clear(); r.by = 1; for (const o of r.opts) { o.set = null; o.show = ''; o.by = 1; } const none = r.rule === 'pick one' && r.opts.find(o => low(o.name) === 'none'); if (none) r.on.add(none); } extra = []; };
   const got = r => r.total ? [...amounts(r)].filter(([o, v]) => v > 1e-6 || !out(o)).map(([o, v]) => ({ what: o.name, info: amountText(r, o, v), prep: o.prep })) : out(r) ? [] : r.rule === 'always' ? [{ what: r.name, info: amountOf(r).text }] : chosen(r).filter(o => o.own || !out(o)).map(o => ({ what: o.name, info: amountOf(r, o).text, prep: o.prep }));
   const picked = () => rows.flatMap(got);
   const list = cls => { const ul = el('ul', cls); for (const p of picked()) ul.append(el('li', '', p.what + (p.info ? ', ' + p.info : '') + (p.prep ? ` (${p.prep} first)` : ''))); for (const x of extra) ul.append(el('li', '', sized(x))); return ul; };
@@ -196,7 +200,7 @@
       }
       const b = el(live ? 'button' : 'div', 'rc-opt' + (o.prep ? ' prep' : '')); b.append(el('b', '', o.name)); if (o.info) { const s = el('span', '', written(o, r.rule === 'share')); b.append(s); if (live) o.says = s; } if (o.prep) b.append(el('span', 'first', `${o.prep} first`));
       if (live) { b.type = 'button'; o.btn = b; b.addEventListener('click', () => {
-        const was = r.on.has(o), gap = r.rule === 'pick one' && !r.on.size; if (r.rule === 'pick one') r.on.clear(); was ? r.on.delete(o) : r.on.add(o);
+        const was = r.on.has(o), gap = r.rule === 'pick one' && !r.on.size; if (r.rule === 'pick one') r.on.clear(); was ? r.on.delete(o) : r.on.add(o); o.by = 1;
         if (r.total) { o.set = null; if (!was) makeRoom(r); }
         if (!gap) mark(); paint(); }); }
       opts.append(b);
@@ -243,17 +247,44 @@
   /** "Makes − 2 + servings", which paints the page again after a change. */
   function maker(again) {
     const box = el('div', 'rc-makes rc-tool'), num = el('input'), word = el('span'), note = el('small'); num.type = 'text'; num.inputMode = 'decimal'; num.setAttribute('aria-label', 'How much to make');
-    const show = () => { const n = makes.n * times; num.value = Amounts.say(n, 'each'); word.textContent = counted(n); less.disabled = n <= 0.25; back.hidden = Math.abs(times - 1) < 1e-6; note.textContent = back.hidden ? '' : 'Times and pan sizes stay as written.'; };
+    const show = () => { const n = makes.n * times; num.value = Amounts.say(n, 'each'); word.textContent = counted(n); less.disabled = n <= 0.25; back.hidden = Math.abs(times - 1) < 1e-6 && !changedAlone().length; note.textContent = Math.abs(times - 1) < 1e-6 ? '' : 'Times and pan sizes stay as written.'; };
     const to = n => { if (n > 0 && n < 1000) { makeTimes(n / makes.n); again(); } show(); };
     const jump = () => (makes.n >= 10 ? makes.n / 4 : 1), at = () => makes.n * times;
     const less = el('button', '', '−'), more = el('button', '', '+'), back = el('button', 'plain', 'Reset'); for (const b of [less, more, back]) b.type = 'button';
     less.setAttribute('aria-label', 'Make less'); more.setAttribute('aria-label', 'Make more');
-    less.onclick = () => to(at() > jump() + 1e-6 ? Math.max(jump(), at() - jump()) : at() / 2); more.onclick = () => to(at() < jump() - 1e-6 ? Math.min(jump(), at() * 2) : at() + jump()); back.onclick = () => to(makes.n);
+    less.onclick = () => to(at() > jump() + 1e-6 ? Math.max(jump(), at() - jump()) : at() / 2); more.onclick = () => to(at() < jump() - 1e-6 ? Math.min(jump(), at() * 2) : at() + jump()); back.onclick = () => { for (const x of changedAlone()) x.by = 1; to(makes.n); };
     num.onchange = () => { const a = Amounts.first(num.value); to(a ? a.value : 0); }; num.onkeydown = e => { if (e.key === 'Enter') num.blur(); };
-    box.append(el('b', '', 'Makes'), less, num, more, word, back, note); show(); return box;
+    box.append(el('b', '', 'Makes'), less, num, more, word, back, note); show(); box.show = show; return box;
+  }
+  const changedAlone = () => rows.flatMap(r => [r, ...r.opts]).filter(x => x.by && Math.abs(x.by - 1) > 1e-6);
+
+  /** "Change an amount": the written amounts are already ratios, so changing one can bring everything else along. */
+  let adjusting = false, together = true, adjustNote = '';
+  function adjuster() {
+    const box = el('details', 'rc-adjust'), items = rows.filter(r => !r.total && !out(r)).flatMap(r => (r.rule === 'always' ? [[r, null]] : chosen(r).filter(o => !o.own && !out(o)).map(o => [r, o])))
+      .map(([r, o]) => ({ r, o, name: (o || r).name, now: amountOf(r, o) })).map(x => ({ ...x, amt: Amounts.first(x.now.text) })).filter(x => x.amt && x.amt.value > 0);
+    if (!items.length) return null;
+    box.open = adjusting; box.addEventListener('toggle', () => { adjusting = box.open; });
+    box.append(el('summary', '', 'Change an amount'));
+    const l = el('label', 'rc-keep'), tick = el('input'); tick.type = 'checkbox'; tick.checked = together; tick.dataset.k = 'keep'; tick.onchange = () => { together = tick.checked; }; l.append(tick, 'Keep everything else in proportion'); box.append(l);
+    if (adjustNote) { const n = el('p', 'rc-note', adjustNote); n.setAttribute('role', 'status'); box.append(n); adjustNote = ''; }
+    items.forEach(({ r, o, name: what, now, amt }, i) => {
+      const line = el('div', 'rc-amt'), v = amt.value, by = amt.show === 'us' ? (v > 48 ? 12 : v > 12 ? 3 : v > 3 ? 1 : 1 / 4) : amt.show === 'each' ? (v > 1 ? 1 : 1 / 2) : Amounts.step(amt);
+      const change = f => { if (!(f > 0) || !Number.isFinite(f) || Math.abs(f - 1) < 1e-6) return; if (together) makeTimes(times * f); else { const x = o || r; x.by = (x.by || 1) * f; mark(); } };
+      const nudge = (sign, text) => { const b = el('button', '', text); b.type = 'button'; b.dataset.k = 'a' + sign + i; b.disabled = v + sign * by <= 1e-6; b.setAttribute('aria-label', `${sign > 0 ? 'More' : 'Less'} ${what}`); b.onclick = () => { change((v + sign * by) / v); paint(); }; return b; };
+      const type = el('input'); type.type = 'text'; type.dataset.k = 'at' + i; type.value = now.text.slice(0, now.text.length - amt.rest.length).trim() || now.text; type.setAttribute('aria-label', `Amount of ${what}`);
+      type.onchange = () => {
+        const a = Amounts.first(Amounts.swap(type.value.trim() && now.text, type.value));
+        if (a && a.value > 0 && now.map[a.kind]) change(a.value / now.map[a.kind]); else adjustNote = a && a.value > 0 ? `${what} can’t be changed between cups and grams, because this recipe doesn’t say what a cup of it weighs.` : `“${type.value.trim()}” isn’t an amount I can read. Try ¾ cup or 30 g.`;
+        setTimeout(paint);
+      };
+      type.onkeydown = e => { if (e.key === 'Enter') type.blur(); };
+      line.append(el('b', '', what), nudge(-1, '−'), type, nudge(1, '+')); box.append(line);
+    });
+    return box;
   }
 
-  let mine, bar;
+  let mine, bar, made1;
   // changing a combination makes it yours
   const mark = () => { if (name && !name.startsWith('My ')) name = `My ${low(name)}`; };
   function paint() {
@@ -271,9 +302,13 @@
     for (const r of rows) if (r.fold) r.fold.lastChild.textContent = [...r.on].map(o => o.name).join(', ') || (r.rule === 'optional' ? 'Optional' : r.rule === 'pick any' || r.rule === 'share' ? 'Pick any' : 'Pick one');
     bar?.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.n === name));
     const todo = rows.filter(r => r.rule === 'pick one' && !r.on.size);
+    if (made1) made1.show();
+    const was = mine.contains(document.activeElement) ? document.activeElement.dataset.k : null;
     mine.replaceChildren(el('h2', '', name || `Your ${low(title)}`));
     mine.append(st ? scroller(merge()) : list(''));
     if (todo.length) mine.append(el('p', 'rc-todo', 'Still to pick: ' + todo.map(r => low(r.name)).join(', ')));
+    const adj = adjuster(); if (adj) mine.append(adj);
+    if (was) { const f = mine.querySelector(`[data-k="${was}"]`); if (f && !f.disabled) f.focus(); }
     const acts = el('div', 'rc-acts'), a = el('button', 'main', 'Print this one'), b = el('button', '', 'Print the whole chart');
     a.onclick = () => print1(); b.onclick = () => printAll(); acts.append(a, b); mine.append(acts);
   }
@@ -300,7 +335,7 @@
         start(); name = c.name; for (const i of c.items) { const f = find(i); if (!f) { extra.push(i); continue; } if (f[0].rule === 'pick one') f[0].on.clear(); f[0].on.add(f[1]); if (f[2]) { const a = Amounts.read(f[2]), w = worth(f[0], f[1]); if (a && w[a.kind]) { f[1].set = a.value * w[a.kind] * times; if (a.show !== f[0].total.show) f[1].show = a.show; } } } paint(); }; bar.append(b); }
       tool.append(bar);
     }
-    tool.append(maker(() => paint()), ...chart(true));
+    made1 = maker(() => paint()); tool.append(made1, ...chart(true));
     if (rows.some(r => r.opts.some(o => o.prep))) { const k = el('p', 'rc-key'); k.append(el('i'), 'Shaded boxes need something done first'); tool.append(k); }
     mine = el('section', 'rc-mine'); tool.append(mine);
     ch.at.replaceWith(tool); co?.at.remove(); st?.at.remove(); paint();
