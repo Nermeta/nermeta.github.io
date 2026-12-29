@@ -44,6 +44,7 @@ button.rc-opt:hover { border-color: var(--lit); }
 .rc-keep { display: flex; align-items: center; gap: .55rem; margin: .4rem 0 .6rem; cursor: pointer; } .rc-keep input { width: 1.15rem; height: 1.15rem; accent-color: var(--lit); }
 .rc-note { margin: 0 0 .5rem; font-size: .9rem; color: var(--lit); }
 .rc-amt { display: grid; grid-template-columns: minmax(0, 1fr) 2.6rem 10.5rem 2.6rem auto; gap: .4rem; align-items: center; padding: .3rem 0; }
+.rc-amt.each { grid-template-columns: minmax(0, 1fr) 2.6rem 10.5rem 2.6rem; }
 .rc-amt button, .rc-amt input, .rc-amt select { height: 2.6rem; border: 1px solid var(--line); border-radius: 8px; background: var(--box); color: var(--fg); font: inherit; }
 .rc-amt button { font-size: 1.2rem; line-height: 1; } .rc-amt button:disabled { opacity: .35; cursor: default; } .rc-amt input { text-align: center; min-width: 0; width: 100%; } .rc-amt select { padding: 0 .5rem; font-size: .88rem; }
 .rc-row.optional .rc-label { background: none; border: 1px dashed var(--line); color: var(--lit); }

@@ -13,6 +13,7 @@
  *                      "Makes (yield): 2 servings" is what the amounts are for; the page scales them to what you want.
  *   ~~~ combinations   one per line       "Mint chip: Cream cheese, White sugar, Spinach, mint"
  *                      In a shared row an amount can go first: "2 tbsp Carrots". Boxes without one split what is left.
+ *                      In a (pick any) row too, where boxes without one stay as the recipe has them.
  *   ~~~ steps          a nested list with the last step first; it is drawn as ingredients that merge.
  *                      {Sweetener} stands for what is picked in that row, {Anything else} for a combination's extras. {Butter} is one box:
  *                      it goes there when picked, and the rest of its row goes where the row does. A step of only boxes shades them, "melt first".
@@ -104,12 +105,13 @@
   let step = 0; for (const r of rows) if (!r.optional) r.no = ++step;
   if (co) for (const l of co.lines) { const i = l.indexOf(':'); combos.push({ name: l.slice(0, i).trim(), items: l.slice(i + 1).split(',').map(s => s.trim()).filter(Boolean) }); }
   // an item in a combination is one of the boxes if the name matches, or if exactly one box starts with it
+  const free = r => r.rule === 'pick any' && !r.method; // each box has an amount of its own, which can be changed
   const find = item => {
     const all = rows.flatMap(r => r.opts.map(o => [r, o])), same = all.filter(([, o]) => low(o.name) === low(item));
     const starts = all.filter(([, o]) => !o.own && low(o.name).startsWith(low(item)));
     if (same[0] || starts.length === 1) return same[0] || starts[0];
     const m = Amounts.lead(item), hit = m && find(m[1]); // "2 tbsp Carrots"
-    return hit && hit[0].total ? [hit[0], hit[1], m[0]] : null;
+    return hit && (hit[0].total || free(hit[0])) ? [hit[0], hit[1], m[0]] : null;
   };
 
   /* ---- amounts that depend on other picks: "1 cup (custard: ½)", or a ratio, "½ cup (per 1 tbsp carrots: -1 tsp)" ---- */
@@ -153,6 +155,7 @@
   }
   function asWritten(r, o) {
     const x = o && (o.base || o.ifs.length) ? o : r, start = sized(swapped(x, x.base || r.base)), plain = { text: start, map: Amounts.holds(start, (o || r).name) };
+    if (o?.mine) { const text = Amounts.scale(o.mine.text, times / o.mine.at); return { text, map: Amounts.holds(text, o.name) }; }
     if (o?.own) return { text: '', map: {} };
     const qs = ratios(x); if (!qs.length || busy.has(x)) return plain;
     busy.add(x); const v = Amounts.vary(start, qs.map(q => ({ ...q, has: hasNow(q.hit) })), (o || r).name); busy.delete(x);
@@ -213,7 +216,7 @@
     if (big && r.total.value - chosen(r).reduce((t, o) => t + (o.set ?? 0), 0) < open * Amounts.step(r.total) - 1e-6) big.set = null;
   };
   let extra = [], name = '';
-  const start = () => { for (const r of rows) { r.on.clear(); r.by = 1; for (const o of r.opts) { o.set = null; o.show = ''; o.by = 1; } const none = r.rule === 'pick one' && r.opts.find(o => low(o.name) === 'none'); if (none) r.on.add(none); } extra = []; };
+  const start = () => { for (const r of rows) { r.on.clear(); r.by = 1; for (const o of r.opts) { o.set = null; o.show = ''; o.by = 1; o.mine = o.preset = null; } const none = r.rule === 'pick one' && r.opts.find(o => low(o.name) === 'none'); if (none) r.on.add(none); } extra = []; };
   const got = r => r.method || idle(r) ? [] : r.total ? [...amounts(r)].filter(([o, v]) => v > 1e-6 || !out(o)).map(([o, v]) => ({ o, what: o.name, info: amountText(r, o, v), prep: o.prep })) : out(r) ? [] : r.rule === 'always' ? [{ what: r.name, info: amountOf(r).text }] : chosen(r).filter(o => o.own || !out(o)).map(o => ({ o, what: o.name, info: amountOf(r, o).text, prep: o.prep }));
   const picked = () => rows.flatMap(got);
   const list = cls => { const ul = el('ul', cls); for (const p of picked()) ul.append(el('li', '', p.what + (p.info ? ', ' + p.info : '') + (p.prep ? ` (${p.prep} first)` : ''))); for (const x of extra) ul.append(el('li', '', sized(x))); return ul; };
@@ -227,19 +230,19 @@
       if (low(o.name) === 'my own' || o.own) {
         const w = el(live ? 'label' : 'div', 'rc-opt rc-own' + (n % 3 === 2 ? ' fill2' : '')); w.append(el('b', '', 'My own:'));
         if (live) { o.own = true; o.name = ''; const i = el('input'); i.type = 'text'; o.btn = w; o.input = i; w.append(i); i.addEventListener('input', () => {
-          o.name = i.value.trim(); if (r.rule === 'pick one') r.on.clear(); if (!o.name) { r.on.delete(o); o.set = null; } else if (!r.on.has(o)) { r.on.add(o); if (r.total) makeRoom(r); } paint(); }); }
+          o.name = i.value.trim(); if (r.rule === 'pick one') r.on.clear(); if (!o.name) { r.on.delete(o); o.set = o.mine = null; o.by = 1; } else if (!r.on.has(o)) { r.on.add(o); if (r.total) makeRoom(r); } paint(); }); }
         opts.append(w); continue;
       }
       const b = el(live ? 'button' : 'div', 'rc-opt' + (o.first ? ' prep' : '')); b.append(el('b', '', o.name)); if (o.info) { const s = el('span', '', written(o, r.rule === 'share')); b.append(s); if (live) o.says = s; } if (o.first) b.append(el('span', 'first', `${o.first} first`));
       if (live) { b.type = 'button'; o.btn = b; b.addEventListener('click', () => {
-        const was = r.on.has(o), gap = r.rule === 'pick one' && !r.on.size; if (r.rule === 'pick one') r.on.clear(); was ? r.on.delete(o) : r.on.add(o); o.by = 1;
+        const was = r.on.has(o), gap = r.rule === 'pick one' && !r.on.size; if (r.rule === 'pick one') r.on.clear(); was ? r.on.delete(o) : r.on.add(o); o.by = 1; o.mine = null;
         if (r.total) { o.set = null; if (!was) makeRoom(r); }
         if (!gap) mark(); paint(); }); }
       opts.append(b);
     }
     if (!n) { const b = el('div', 'rc-opt'); b.append(el('b', '', written(r) || r.name)); opts.append(b); if (live) r.says = b.firstChild; }
     if (live) r.el = row;
-    let right = opts; if (live && r.total) { right = el('div'); r.meter = el('div', 'rc-share'); right.append(opts, r.meter); }
+    let right = opts; if (live && n && (r.total || free(r))) { right = el('div'); r.meter = el('div', 'rc-share'); right.append(opts, r.meter); }
     const l = label(r); if (!n) l.querySelector('span')?.remove(); else if (live) r.says = l.querySelector('span'); row.append(l, right);
     // on a phone each row folds up like a drop-down that shows what is picked
     if (live && n) { const f = el('button', 'rc-fold'); f.type = 'button'; r.fold = f; f.append(el('b', '', (r.no ? r.no + '. ' : '') + r.name), el('span')); f.onclick = () => f.setAttribute('aria-expanded', row.classList.toggle('open')); f.setAttribute('aria-expanded', 'false'); row.prepend(f); row.classList.add('folds'); }
@@ -277,6 +280,24 @@
     if (keep) { const f = r.meter.querySelector(`[data-k="${keep}"]`); (f && !f.disabled ? f : r.meter.querySelector('input'))?.focus(); }
   }
 
+  const stepOf = amt => (amt.show === 'us' ? (amt.value > 48 ? 12 : amt.value > 12 ? 3 : amt.value > 3 ? 1 : 1 / 4) : amt.show === 'each' ? (amt.value > 1 ? 1 : 1 / 2) : Amounts.step(amt));
+  /** Under a (pick any) row: an amount for each one picked, as the recipe has it until you change it. Changing one leaves the rest alone. */
+  function paintEach(r) {
+    const os = chosen(r).filter(o => o.own || !out(o)), keep = r.meter.contains(document.activeElement) ? document.activeElement.dataset.k : null;
+    r.meter.replaceChildren(); r.meter.hidden = !os.length || idle(r); if (r.meter.hidden) return;
+    os.forEach((o, i) => {
+      const line = el('div', 'rc-amt each'), text = amountOf(r, o).text, amt = Amounts.first(text), v = amt ? amt.value : 0, by = v > 0 ? stepOf(amt) : 0;
+      const nudge = (sign, sym) => { const b = el('button', '', sym); b.type = 'button'; b.dataset.k = 'e' + sign + i; b.disabled = !by || v + sign * by <= 1e-6; b.setAttribute('aria-label', `${sign > 0 ? 'More' : 'Less'} ${o.name}`); b.onclick = () => { o.by = (o.by || 1) * (v + sign * by) / v; mark(); paint(); }; return b; };
+      const type = el('input'); type.type = 'text'; type.maxLength = 60; type.value = text; type.placeholder = 'amount'; type.dataset.k = 'et' + i; type.setAttribute('aria-label', `Amount of ${o.name}`);
+      type.onchange = () => { // empty goes back to the recipe's own amount
+        const t = type.value.trim(); if (t === text) return; o.by = 1; o.mine = t ? { text: /^[\d\s./¼½¾⅓⅔⅛⅜⅝⅞]+$/.test(t) && text ? Amounts.swap(text, t) : t, at: times } : null; mark(); setTimeout(paint);
+      };
+      type.onkeydown = e => { if (e.key === 'Enter') type.blur(); };
+      line.append(el('b', '', o.name), nudge(-1, '−'), type, nudge(1, '+')); r.meter.append(line);
+    });
+    if (keep) { const f = r.meter.querySelector(`[data-k="${keep}"]`); (f && !f.disabled ? f : r.meter.querySelector('input'))?.focus(); }
+  }
+
   /** "Makes − 2 + servings", which paints the page again after a change. */
   function maker(again) {
     const box = el('div', 'rc-makes rc-tool'), num = el('input'), word = el('span'), note = el('small'); num.type = 'text'; num.inputMode = 'decimal'; num.setAttribute('aria-label', 'How much to make');
@@ -285,11 +306,11 @@
     const jump = () => (makes.n >= 10 ? makes.n / 4 : 1), at = () => makes.n * times;
     const less = el('button', '', '−'), more = el('button', '', '+'), back = el('button', 'plain', 'Reset'); for (const b of [less, more, back]) b.type = 'button';
     less.setAttribute('aria-label', 'Make less'); more.setAttribute('aria-label', 'Make more');
-    less.onclick = () => to(at() > jump() + 1e-6 ? Math.max(jump(), at() - jump()) : at() / 2); more.onclick = () => to(at() < jump() - 1e-6 ? Math.min(jump(), at() * 2) : at() + jump()); back.onclick = () => { for (const x of changedAlone()) x.by = 1; to(makes.n); };
+    less.onclick = () => to(at() > jump() + 1e-6 ? Math.max(jump(), at() - jump()) : at() / 2); more.onclick = () => to(at() < jump() - 1e-6 ? Math.min(jump(), at() * 2) : at() + jump()); back.onclick = () => { for (const x of changedAlone()) { x.by = 1; x.mine = x.preset; } to(makes.n); };
     num.onchange = () => { const a = Amounts.first(num.value); to(a ? a.value : 0); }; num.onkeydown = e => { if (e.key === 'Enter') num.blur(); };
     box.append(el('b', '', 'Makes'), less, num, more, word, back, note); show(); box.show = show; return box;
   }
-  const changedAlone = () => rows.flatMap(r => [r, ...r.opts]).filter(x => x.by && Math.abs(x.by - 1) > 1e-6);
+  const changedAlone = () => rows.flatMap(r => [r, ...r.opts]).filter(x => (x.by && Math.abs(x.by - 1) > 1e-6) || (x.mine || null) !== (x.preset || null));
 
   /** "Change an amount": the written amounts are already ratios, so changing one can bring everything else along. */
   let adjusting = false, together = true, adjustNote = '';
@@ -302,7 +323,7 @@
     const l = el('label', 'rc-keep'), tick = el('input'); tick.type = 'checkbox'; tick.checked = together; tick.dataset.k = 'keep'; tick.onchange = () => { together = tick.checked; }; l.append(tick, 'Keep everything else in proportion'); box.append(l);
     if (adjustNote) { const n = el('p', 'rc-note', adjustNote); n.setAttribute('role', 'status'); box.append(n); adjustNote = ''; }
     items.forEach(({ r, o, name: what, now, amt }, i) => {
-      const line = el('div', 'rc-amt'), v = amt.value, by = amt.show === 'us' ? (v > 48 ? 12 : v > 12 ? 3 : v > 3 ? 1 : 1 / 4) : amt.show === 'each' ? (v > 1 ? 1 : 1 / 2) : Amounts.step(amt);
+      const line = el('div', 'rc-amt'), v = amt.value, by = stepOf(amt);
       const change = f => { if (!(f > 0) || !Number.isFinite(f) || Math.abs(f - 1) < 1e-6) return; if (together) makeTimes(times * f); else { const x = o || r; x.by = (x.by || 1) * f; mark(); } };
       const nudge = (sign, text) => { const b = el('button', '', text); b.type = 'button'; b.dataset.k = 'a' + sign + i; b.disabled = v + sign * by <= 1e-6; b.setAttribute('aria-label', `${sign > 0 ? 'More' : 'Less'} ${what}`); b.onclick = () => { change((v + sign * by) / v); paint(); }; return b; };
       const type = el('input'); type.type = 'text'; type.dataset.k = 'at' + i; type.value = now.text.slice(0, now.text.length - amt.rest.length).trim() || now.text; type.setAttribute('aria-label', `Amount of ${what}`);
@@ -330,7 +351,7 @@
         o.says.textContent = r.total ? written(o, true) : because(o, r, o);
       }
     }
-    for (const r of rows) if (r.meter) paintMeter(r);
+    for (const r of rows) if (r.meter) (r.total ? paintMeter : paintEach)(r);
     for (const r of rows) for (const o of r.opts) { if (o.own) { if (!r.on.has(o)) o.input.value = o.name = ''; } else o.btn.setAttribute('aria-pressed', r.on.has(o)); }
     for (const r of rows) r.el?.classList.toggle('idle', idle(r));
     for (const r of rows) if (r.fold) r.fold.lastChild.textContent = [...r.on].map(o => o.name).join(', ') || (idle(r) ? r.only : r.optional ? 'Optional' : r.rule === 'pick any' || r.rule === 'share' ? 'Pick any' : 'Pick one');
@@ -366,7 +387,7 @@
     if (combos.length) {
       bar = el('div', 'rc-combos'); bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'Combinations');
       for (const c of [{ name: '', items: [] }, ...combos]) { const b = el('button', '', c.name || 'Build my own'); b.type = 'button'; b.dataset.n = c.name; b.onclick = () => {
-        start(); name = c.name; for (const i of c.items) { const f = find(i); if (!f) { extra.push(i); continue; } if (f[0].rule === 'pick one') f[0].on.clear(); f[0].on.add(f[1]); if (f[2]) { const a = Amounts.read(f[2]), w = worth(f[0], f[1]); if (a && w[a.kind]) { f[1].set = a.value * w[a.kind] * times; if (a.show !== f[0].total.show) f[1].show = a.show; } } } paint(); }; bar.append(b); }
+        start(); name = c.name; for (const i of c.items) { const f = find(i); if (!f) { extra.push(i); continue; } if (f[0].rule === 'pick one') f[0].on.clear(); f[0].on.add(f[1]); if (f[2] && !f[0].total) f[1].mine = f[1].preset = { text: f[2], at: 1 }; else if (f[2]) { const a = Amounts.read(f[2]), w = worth(f[0], f[1]); if (a && w[a.kind]) { f[1].set = a.value * w[a.kind] * times; if (a.show !== f[0].total.show) f[1].show = a.show; } } } paint(); }; bar.append(b); }
       tool.append(bar);
     }
     made1 = maker(() => paint()); tool.append(made1, ...chart(true));
