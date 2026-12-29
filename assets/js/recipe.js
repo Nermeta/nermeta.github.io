@@ -6,7 +6,7 @@
  *                      skipped, and so can (share, optional); (optional) alone is pick any, optional.
  *                      "Volume adder (share): ⅓ cup" is pick any, with amounts that together stay within ⅓ cup (see amounts.js).
  *                      There, "- Carrots: 1 cup = 96 g" lets that box be measured by weight too.
- *                      "(melt first)" or "(soak overnight first)" after an amount shades the box and becomes a step; "- My own" is a blank to fill in.
+ *                      "- My own" is a blank to fill in. "(melt first)" after an amount is the old way to write a step for one box.
  *                      "- Sweet potato purée: 1 cup (custard: ½)" is ½ cup when Custard is picked. A row's own amount can say this too.
  *                      "- Milk: ½ cup (per 1 tbsp carrots: -1 tsp)" is a ratio: it follows how much of the carrots is in use.
  *                      "- Carrots: 1 cup = 96 g (max 2 tbsp) (custard: max 1 tbsp)" is the most one box can be in a (share) row.
@@ -14,8 +14,13 @@
  *   ~~~ combinations   one per line       "Mint chip: Cream cheese, White sugar, Spinach, mint"
  *                      In a shared row an amount can go first: "2 tbsp Carrots". Boxes without one split what is left.
  *   ~~~ steps          a nested list with the last step first; it is drawn as ingredients that merge.
- *                      {Sweetener} stands for what is picked in that row, {Anything else} for a combination's extras.
+ *                      {Sweetener} stands for what is picked in that row, {Anything else} for a combination's extras. {Butter} is one box:
+ *                      it goes there when picked, and the rest of its row goes where the row does. A step of only boxes shades them, "melt first".
  *                      Lines before the list go across the top.
+ *                      "whip to stiff peaks (with Swirl)" and "{Syrup liquid} (without Strawberry, Blueberry)" only happen then. Names from one
+ *                      row mean any of them; "any Flavors" is anything picked in that row. A skipped step hands its rows and steps to the next
+ *                      one; what was typed into it, or has its own condition, is left out. "How to make it (pick one, optional, method)" is a row to pick from that
+ *                      isn't an ingredient, like Swirl.
  */
 (() => {
   const body = document.getElementById('rcBody'), sheet = document.getElementById('rcPrint');
@@ -48,15 +53,18 @@
     const used = new Set(), one = p => ({ text: p.what + (p.info ? ', ' + p.info : ''), in: [] }), cooked = p => p.prep ? { text: p.prep, in: [one(p)] } : one(p);
     const walk = n => {
       const slot = n.text.match(/^\{(.+)\}$/);
+      if (n.when && !happens(n)) return n.in.filter(c => c.in.length || (/^\{.+\}$/.test(c.text) && slots(c.text).length < 2)).flatMap(walk); // handed on
       if (slot) {
         if (low(slot[1]) === 'anything else') { used.add('extra'); return extra.map(x => ({ text: sized(x), in: [] })); }
-        const row = rows.find(r => low(r.name) === low(slot[1])); if (!row) return [{ text: slot[1], in: [] }];
+        const row = rows.find(r => low(r.name) === low(slot[1])), box = !row && boxOf(slot[1]);
+        if (box) return got(box[0]).filter(p => p.o === box[1]).map(cooked);
+        if (!row) return [{ text: slot[1], in: [] }];
         if (row.rule === 'pick one' && !row.optional && !row.on.size) return [{ text: `${row.name}: pick one`, blank: row.name, in: [] }];
-        return got(row).map(cooked);
+        return got(row).filter(p => !p.o || !alone(p.o)).map(cooked);
       }
       if (!n.in.length) return [{ text: sized(n.text), in: [] }];
       const kids = n.in.flatMap(walk);
-      return !kids.length ? [] : kids.length === 1 && n.in.length > 1 ? kids : [{ text: n.text, in: kids }];
+      return !kids.length ? [] : kids.length === 1 && n.in.length > 1 && !n.when && !prepares(n) && Amounts.joins(n.text) ? kids : [{ text: n.text, in: kids }];
     };
     const roots = plan.flatMap(walk);
     if (extra.length && !used.has('extra') && roots[0]?.in.length) roots[0].in.push(...extra.map(x => ({ text: sized(x), in: [] })));
@@ -89,9 +97,9 @@
   if (ch) for (const l of ch.lines) {
     const o = l.match(/^\s*- ([^:]+)(?::\s*(.*))?$/);
     if (o) { const prep = /\s*\(([^():]+?) first\)/i, info = o[2] || ''; rows.at(-1).opts.push({ name: o[1].trim(), info: info.replace(prep, ''), prep: (info.match(prep) || [])[1] || '' }); continue; }
-    const r = l.match(/^(.+?)(?:\s*\(((?:pick one|pick any|optional|share|yield)(?:,\s*optional)?)\))?\s*(?::\s*(.*))?$/i), said = r[2] ? low(r[2]).split(/,\s*/) : ['always'], optional = said.includes('optional'), rule = said[0] === 'optional' ? 'pick any' : said[0];
+    const r = l.match(/^(.+?)(?:\s*\(((?:pick one|pick any|optional|share|yield)(?:,\s*(?:optional|method))*)\))?\s*(?::\s*(.*))?$/i), said = r[2] ? low(r[2]).split(/,\s*/) : ['always'], optional = said.includes('optional'), method = said.includes('method'), rule = said[0] === 'optional' ? 'pick any' : said[0];
     if (rule === 'yield') { const y = Amounts.first(r[3]); if (y && y.value > 0) makes = y.word ? { n: y.value, word: y.word + (y.rest ? ' ' + y.rest : '') } : { n: y.value, word: y.rest || 'batch' }; continue; }
-    rows.push({ name: r[1].trim(), rule, optional, info: r[3] || '', opts: [], on: new Set(), total: rule === 'share' ? Amounts.limit(r[3]) : null });
+    rows.push({ name: r[1].trim(), rule, optional, method, info: r[3] || '', opts: [], on: new Set(), total: rule === 'share' ? Amounts.limit(r[3]) : null });
   }
   let step = 0; for (const r of rows) if (!r.optional) r.no = ++step;
   if (co) for (const l of co.lines) { const i = l.indexOf(':'); combos.push({ name: l.slice(0, i).trim(), items: l.slice(i + 1).split(',').map(s => s.trim()).filter(Boolean) }); }
@@ -110,7 +118,29 @@
     const w = Amounts.whens(x.info); x.ifs = w.ifs.map(i => ({ ...i, hit: target(i.name) })).filter(i => i.hit); x.max = w.max;
     x.base = x.ifs.length === w.ifs.length ? w.info : x.info;
   }
-  const inUse = ([r, o]) => (o ? r.on.has(o) && (o.own || !out(o)) : true);
+  /* ---- steps and ingredients that only happen with, or without, some picks ---- */
+  const refOf = n => {
+    const any = n.match(/^any\s+(.+)$/i), row = rows.find(r => low(r.name) === low(any ? any[1] : n)); if (low(n) === 'anything else') return { extra: true, row: 'extra', name: 'anything else' };
+    const hit = !any && find(n); return hit ? { row: hit[0], opt: hit[1], name: low(hit[1].name) } : row ? { row, name: `any ${low(row.name)}` } : null;
+  };
+  const every = [], tie = (n, up) => {
+    every.push(n); const c = Amounts.clauses(n.text), refs = c.when.map(w => ({ not: w.not, ...refOf(w.name) }));
+    if (refs.length && refs.every(w => w.row)) { n.text = c.text; n.when = refs; if (!n.in.length) n.up = up; } // otherwise it is just words, like "serve (with cream)"
+    for (const x of n.in) tie(x, n.when ? n : up);
+  };
+  plan.forEach(n => tie(n));
+  // an ingredient with its own condition belongs to its step, so it goes when that is skipped
+  const happens = n => (!n.up || happens(n.up)) && Amounts.met(n.when, w => (w.extra ? extra.length > 0 : w.opt ? w.row.on.has(w.opt) : w.row.rule === 'always' || chosen(w.row).length > 0));
+  const slots = text => every.filter(n => low(n.text) === low(text));
+  /** One box with a place of its own in the steps. A row of the same name comes first. */
+  const boxOf = n => { const hit = rows.flatMap(r => r.opts.map(o => [r, o])).filter(([, o]) => !o.own && low(o.name) === low(n)); return hit.length === 1 && !rows.some(r => low(r.name) === low(n)) ? hit[0] : null; };
+  const placed = o => (o.own || !boxOf(o.name) ? [] : slots(`{${o.name}}`)), alone = o => placed(o).some(happens);
+  const prepares = n => n.in.length > 0 && n.in.every(c => /^\{.+\}$/.test(c.text) && boxOf(c.text.slice(1, -1)));
+  for (const r of rows) for (const o of r.opts) { const n = placed(o).length && every.find(n => prepares(n) && n.in.some(c => low(c.text) === low(`{${o.name}}`))); o.first = o.prep || (n ? n.text : ''); }
+  for (const r of rows) { const s = [...slots(`{${r.name}}`), ...r.opts.flatMap(placed)]; if (s.length && s.every(n => n.when)) { r.slots = s; r.only = `Only ${s.map(n => Amounts.tell([...(n.up?.when || []), ...n.when])).join(', or ')}`; } }
+  /** A row that nothing asks for with these picks, like the syrup's liquid when there is no syrup. */
+  const idle = r => !!r.slots && !r.slots.some(happens);
+  const inUse = ([r, o]) => !idle(r) && (o ? r.on.has(o) && (o.own || !out(o)) : true);
   const active = x => x.ifs.find(i => !i.per && inUse(i.hit));
   const ratios = x => x.ifs.filter(i => i.per && inUse(i.hit));
   const out = x => { const i = active(x); return !!i && Amounts.skipped(i.amt); };
@@ -184,12 +214,12 @@
   };
   let extra = [], name = '';
   const start = () => { for (const r of rows) { r.on.clear(); r.by = 1; for (const o of r.opts) { o.set = null; o.show = ''; o.by = 1; } const none = r.rule === 'pick one' && r.opts.find(o => low(o.name) === 'none'); if (none) r.on.add(none); } extra = []; };
-  const got = r => r.total ? [...amounts(r)].filter(([o, v]) => v > 1e-6 || !out(o)).map(([o, v]) => ({ what: o.name, info: amountText(r, o, v), prep: o.prep })) : out(r) ? [] : r.rule === 'always' ? [{ what: r.name, info: amountOf(r).text }] : chosen(r).filter(o => o.own || !out(o)).map(o => ({ what: o.name, info: amountOf(r, o).text, prep: o.prep }));
+  const got = r => r.method || idle(r) ? [] : r.total ? [...amounts(r)].filter(([o, v]) => v > 1e-6 || !out(o)).map(([o, v]) => ({ o, what: o.name, info: amountText(r, o, v), prep: o.prep })) : out(r) ? [] : r.rule === 'always' ? [{ what: r.name, info: amountOf(r).text }] : chosen(r).filter(o => o.own || !out(o)).map(o => ({ o, what: o.name, info: amountOf(r, o).text, prep: o.prep }));
   const picked = () => rows.flatMap(got);
   const list = cls => { const ul = el('ul', cls); for (const p of picked()) ul.append(el('li', '', p.what + (p.info ? ', ' + p.info : '') + (p.prep ? ` (${p.prep} first)` : ''))); for (const x of extra) ul.append(el('li', '', sized(x))); return ul; };
   const how = r => { const t = r.rule === 'always' ? '' : r.rule === 'share' ? 'pick any' : r.rule; return r.optional ? `Optional, ${t}` : t && t[0].toUpperCase() + t.slice(1); };
   const says = (r, info) => [how(r), info && r.rule === 'share' ? `${info} in total` : info].filter(Boolean).join(', ');
-  const label = r => { const d = el('div', 'rc-label'); d.append(el('b', '', (r.no ? r.no + '. ' : '') + r.name)); const t = says(r, written(r)); if (t) d.append(el('span', '', t)); return d; };
+  const label = r => { const d = el('div', 'rc-label'); d.append(el('b', '', (r.no ? r.no + '. ' : '') + r.name)); const t = says(r, written(r)); if (t) d.append(el('span', '', t)); if (r.only) d.append(el('em', '', r.only)); return d; };
   const chart = live => rows.map(r => {
     const row = el('div', 'rc-row ' + (r.optional ? 'optional' : '')), n = r.opts.length;
     const opts = el('div', 'rc-opts' + (n === 1 || !n ? ' one' : n === 2 || (n === 4 && !r.opts[3].own && low(r.opts[3].name) !== 'my own') ? ' two' : ''));
@@ -200,7 +230,7 @@
           o.name = i.value.trim(); if (r.rule === 'pick one') r.on.clear(); if (!o.name) { r.on.delete(o); o.set = null; } else if (!r.on.has(o)) { r.on.add(o); if (r.total) makeRoom(r); } paint(); }); }
         opts.append(w); continue;
       }
-      const b = el(live ? 'button' : 'div', 'rc-opt' + (o.prep ? ' prep' : '')); b.append(el('b', '', o.name)); if (o.info) { const s = el('span', '', written(o, r.rule === 'share')); b.append(s); if (live) o.says = s; } if (o.prep) b.append(el('span', 'first', `${o.prep} first`));
+      const b = el(live ? 'button' : 'div', 'rc-opt' + (o.first ? ' prep' : '')); b.append(el('b', '', o.name)); if (o.info) { const s = el('span', '', written(o, r.rule === 'share')); b.append(s); if (live) o.says = s; } if (o.first) b.append(el('span', 'first', `${o.first} first`));
       if (live) { b.type = 'button'; o.btn = b; b.addEventListener('click', () => {
         const was = r.on.has(o), gap = r.rule === 'pick one' && !r.on.size; if (r.rule === 'pick one') r.on.clear(); was ? r.on.delete(o) : r.on.add(o); o.by = 1;
         if (r.total) { o.set = null; if (!was) makeRoom(r); }
@@ -208,6 +238,7 @@
       opts.append(b);
     }
     if (!n) { const b = el('div', 'rc-opt'); b.append(el('b', '', written(r) || r.name)); opts.append(b); if (live) r.says = b.firstChild; }
+    if (live) r.el = row;
     let right = opts; if (live && r.total) { right = el('div'); r.meter = el('div', 'rc-share'); right.append(opts, r.meter); }
     const l = label(r); if (!n) l.querySelector('span')?.remove(); else if (live) r.says = l.querySelector('span'); row.append(l, right);
     // on a phone each row folds up like a drop-down that shows what is picked
@@ -263,7 +294,7 @@
   /** "Change an amount": the written amounts are already ratios, so changing one can bring everything else along. */
   let adjusting = false, together = true, adjustNote = '';
   function adjuster() {
-    const box = el('details', 'rc-adjust'), items = rows.filter(r => !r.total && !out(r)).flatMap(r => (r.rule === 'always' ? [[r, null]] : chosen(r).filter(o => !o.own && !out(o)).map(o => [r, o])))
+    const box = el('details', 'rc-adjust'), items = rows.filter(r => !r.total && !r.method && !idle(r) && !out(r)).flatMap(r => (r.rule === 'always' ? [[r, null]] : chosen(r).filter(o => !o.own && !out(o)).map(o => [r, o])))
       .map(([r, o]) => ({ r, o, name: (o || r).name, now: amountOf(r, o) })).map(x => ({ ...x, amt: Amounts.first(x.now.text) })).filter(x => x.amt && x.amt.value > 0);
     if (!items.length) return null;
     box.open = adjusting; box.addEventListener('toggle', () => { adjusting = box.open; });
@@ -301,9 +332,10 @@
     }
     for (const r of rows) if (r.meter) paintMeter(r);
     for (const r of rows) for (const o of r.opts) { if (o.own) { if (!r.on.has(o)) o.input.value = o.name = ''; } else o.btn.setAttribute('aria-pressed', r.on.has(o)); }
-    for (const r of rows) if (r.fold) r.fold.lastChild.textContent = [...r.on].map(o => o.name).join(', ') || (r.optional ? 'Optional' : r.rule === 'pick any' || r.rule === 'share' ? 'Pick any' : 'Pick one');
+    for (const r of rows) r.el?.classList.toggle('idle', idle(r));
+    for (const r of rows) if (r.fold) r.fold.lastChild.textContent = [...r.on].map(o => o.name).join(', ') || (idle(r) ? r.only : r.optional ? 'Optional' : r.rule === 'pick any' || r.rule === 'share' ? 'Pick any' : 'Pick one');
     bar?.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.n === name));
-    const todo = rows.filter(r => r.rule === 'pick one' && !r.optional && !r.on.size);
+    const todo = rows.filter(r => r.rule === 'pick one' && !r.optional && !r.on.size && !idle(r));
     if (made1) made1.show();
     const was = mine.contains(document.activeElement) ? document.activeElement.dataset.k : null;
     mine.replaceChildren(el('h2', '', name || `Your ${low(title)}`));
@@ -320,12 +352,12 @@
   function print1() {
     let main;
     if (st) { main = merge(); main.querySelectorAll('.blank').forEach(d => d.textContent = d.dataset.row + ': ______________'); }
-    else { main = list('list'); for (const r of rows.filter(r => r.rule === 'pick one' && !r.optional && !r.on.size)) main.append(el('li', '', `${r.name}: ______________________`)); }
+    else { main = list('list'); for (const r of rows.filter(r => r.rule === 'pick one' && !r.optional && !r.on.size && !idle(r))) main.append(el('li', '', `${r.name}: ______________________`)); }
     go(el('h1', '', name || title), el('p', '', [name ? title : '', made()].filter(Boolean).join(' · ')), main, ...method());
   }
   function printAll() {
     const pairs = el('div', 'pairs'); for (const c of combos) { const d = el('div'); d.append(el('b', '', c.name), el('br'), c.items.join(', ')); pairs.append(d); }
-    go(el('h1', '', title), el('p', '', 'Each row says how many boxes to pick. Dashed rows are optional.' + (rows.some(r => r.opts.some(o => o.prep)) ? ' Shaded boxes need something done first.' : '') + (made() ? ` ${made()}.` : '')), ...chart(false), ...(combos.length ? [el('h2', '', 'Combinations to try'), pairs] : []), ...method());
+    go(el('h1', '', title), el('p', '', 'Each row says how many boxes to pick. Dashed rows are optional.' + (rows.some(r => r.opts.some(o => o.first)) ? ' Shaded boxes need something done first.' : '') + (made() ? ` ${made()}.` : '')), ...chart(false), ...(combos.length ? [el('h2', '', 'Combinations to try'), pairs] : []), ...method());
   }
 
   if (ch) {
@@ -338,7 +370,7 @@
       tool.append(bar);
     }
     made1 = maker(() => paint()); tool.append(made1, ...chart(true));
-    if (rows.some(r => r.opts.some(o => o.prep))) { const k = el('p', 'rc-key'); k.append(el('i'), 'Shaded boxes need something done first'); tool.append(k); }
+    if (rows.some(r => r.opts.some(o => o.first))) { const k = el('p', 'rc-key'); k.append(el('i'), 'Shaded boxes need something done first'); tool.append(k); }
     mine = el('section', 'rc-mine'); tool.append(mine);
     ch.at.replaceWith(tool); co?.at.remove(); st?.at.remove(); paint();
   } else {
