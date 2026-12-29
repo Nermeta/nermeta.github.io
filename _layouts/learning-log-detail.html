@@ -36,9 +36,6 @@ layout: default
 
     <article class="ll-session-article">
       <header class="ll-session-header">
-        <div class="ll-session-status ll-status-{{ page.status | default: 'not-started' }}">
-          {{ page.status | default: "not-started" | replace: "-", " " }}
-        </div>
         <h1 class="ll-session-title">{{ page.title }}</h1>
         {% if page.summary %}
           <p class="ll-session-summary">{{ page.summary }}</p>
@@ -47,7 +44,12 @@ layout: default
           {% if page.date %}
             <time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%B %d, %Y" }}</time>
           {% endif %}
-          {% for tag in page.tags %}
+          {% comment %} A session has its skill's tags, plus any of its own {% endcomment %}
+          {% assign no_tags = "" | split: "" %}
+          {% assign own_tags = page.tags | default: no_tags %}
+          {% assign skill_tags = parent_log.tags | default: no_tags %}
+          {% assign all_tags = own_tags | concat: skill_tags | uniq %}
+          {% for tag in all_tags %}
             <span class="ll-tag">{{ tag }}</span>
           {% endfor %}
         </div>
@@ -118,9 +120,6 @@ layout: default
           <a class="ll-session-card-link" href="{{ session.url | relative_url }}">
             <div class="ll-session-card-top">
               <span class="ll-session-card-title">{{ session.title }}</span>
-              <span class="ll-session-card-status ll-status-{{ session.status | default: 'not-started' }}">
-                {{ session.status | default: "not-started" | replace: "-", " " }}
-              </span>
             </div>
             {% if session.summary %}
               <p class="ll-session-card-summary">{{ session.summary }}</p>
@@ -163,7 +162,6 @@ layout: default
 .ll-status-completed   { color: var(--aqua);    }
 .ll-status-in-progress { color: var(--fuchsia); }
 .ll-status-not-started { color: var(--fg-muted);}
-.ll-session-status,
 .ll-skill-status {
   font-size: var(--text-xs);
   font-weight: 700;
@@ -322,14 +320,6 @@ layout: default
   color: var(--fg);
   font-weight: 600;
   letter-spacing: 0.02em;
-}
-.ll-session-card-status {
-  font-size: var(--text-xs);
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  flex-shrink: 0;
 }
 .ll-session-card-summary {
   font-size: var(--text-sm);
