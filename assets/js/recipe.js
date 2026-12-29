@@ -92,7 +92,7 @@
     const draw = (n, r, until) => {
       let y = r;
       for (const c of n.in) { draw(c, y, n.depth); y += c.rows; }
-      const d = cell(r, n.in.length ? 'do' : n.blank ? 'ing blank' : 'ing', n.num ? `${n.num}. ${n.text}` : n.text, n.rows, 1); if (n.blank) d.dataset.row = n.blank;
+      const d = cell(r, n.in.length ? 'do' : n.blank ? 'ing blank' : 'ing', n.text, n.rows, 1); if (n.blank) d.dataset.row = n.blank;
       if (until - n.depth > 1) cell(r, 'gap', '', n.rows, until - n.depth - 1);
     };
     let y = 0; for (const n of roots) { draw(n, y, cols + 1); y += n.rows; }
