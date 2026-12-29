@@ -10,113 +10,113 @@ public: true
 
 ~~~ choices
 Makes (yield): 1 pint
-Body (optional)
-- Cream Cheese: 2 Tbsp
+Body (pick one, optional)
 - Chia Seeds: 2 Tbsp
+- Cream Cheese: 2 Tbsp
 - Egg: 4 Yolks
 Sweetener (share): 1/3 cup
-- White Sugar
-- Light Brown Sugar
-- Dark Brown Sugar
-- Condensed Milk
-- Honey: (max 2 Tbsp)
 - Agave: 1 cup = 336 g (max 3 Tbsp)
+- Condensed Milk
+- Dark Brown Sugar
+- Honey: (max 2 Tbsp)
+- Instant Pudding Mix
+- Light Brown Sugar
+- Monk Fruit: 1 cup = 200 g (max 5 Tbsp)
 - Stevia: 1 cup = 75 g (max 1 tsp)
+- Stevia Cane Bland: 1 cup = 203 g
 - Stevia erythritol blend: 1 cup = 224 g
 - Stevia maltodextrin blend: 1 cup = 24 g
-- Monk Fruit: 1 cup = 200 g (max 5 Tbsp)
-- Stevia Cane Bland: 1 cup = 203 g
-- Instant Pudding Mix
+- White Sugar
 Additives (optional)
 - Corn Syrup: 1 Tbsp
-- Salt: 1/8 tsp
 - Food Coloring: A few Drops
+- Salt: 1/8 tsp
 Veggies (share, optional): 1 cup
-- Spinach
-- Kale
-- Peas
-- Cauliflower
-- Sweet Potato
-- Pumpkin
 - Butternut Squash
 - Carrot
+- Cauliflower
+- Kale
+- Peas
+- Pumpkin
+- Spinach
+- Sweet Potato
 Liquid (share): 1 cup
-- Milk
-- Half and Half
-- Coconut Milk
 - Almond Milk
+- Coconut Milk
 - Creamer
+- Half and Half
 - Juice
-- Yogurt
+- Milk
 - Whipping Cream
+- Yogurt
 Flavoring (pick any)
-- Vanilla Extract: 1 tsp
-- Mint Extract: 1 tsp
-- Rum Extract: 1 tsp
-- Chocolate extract: 1 tsp
-- Strawberry Extract: 1 tsp
-- Lemon Extract: 1 tsp
-- Maple Extract: 1 tsp
-- Almond Extract: 1 tsp
-- Butter Extract: 1 tsp
-- Raspberry Extract: 1 tsp
-- Cinnamon Extract: 1 tsp
-- Pumpkin Pie Spice: 1 tsp
-- Ground Ginger: 1 tsp
-- Nutmeg: 1 tsp
 - Allspice: 1 tsp
+- Almond Extract: 1 tsp
+- Banana: 1 whole
+- Blackberries: 1 cup
+- Blueberries: 1 cup
+- Butter Extract: 1 tsp
+- Carmel Sauce: 3 Tbsp
+- Cereal: 1/2 cup
+- Chocolate extract: 1 tsp
+- Cinnamon Extract: 1 tsp
 - Cloves: 1 tsp
-- Roasted Chicory: 1 tsp
-- Postum: 1 tsp
+- Cocoa Powder: 1 tsp
 - Dried Lavender: 1 tsp
 - Dried Rose: 1 tsp
-- Hot Fudge: 2 Tbsp
-- Spirulina: 1 tsp
-- Cocoa Powder: 1 tsp
-- Tea: 3 bags
-- Peanut Butter: 1/4 cup
-- Nutella: 1/3 cup
-- Carmel Sauce: 3 Tbsp
-- Marshmallow paste: 5 Tbsp
-- Jelly: 3 Tbsp
-- Cereal: 1/2 cup
-- Gingersnaps: 1/3 cup
 - Flaked Coconut: 1/2 cup
-- Red Hot Candy: 1/2 cup
-- Blueberries: 1 cup
-- Blackberries: 1 cup
-- Mango: 1 cup
-- Pears: 1 cup
-- Banana: 1 whole
-- Pineapple: 1 cup
-- Strawberries: 1 cup
+- Gingersnaps: 1/3 cup
+- Ground Cinnamon: 1 tsp
+- Ground Ginger: 1 tsp
+- Hot Fudge: 2 Tbsp
+- Jelly: 3 Tbsp
+- Lemon Extract: 1 tsp
 - Lemon Juice: 1/4 cup
 - Lemon Zest: 1 Tbsp
-- Ground Cinnamon: 1 tsp
+- Mango: 1 cup
+- Maple Extract: 1 tsp
+- Marshmallow paste: 5 Tbsp
+- Mint Extract: 1 tsp
+- Nutella: 1/3 cup
+- Nutmeg: 1 tsp
+- Peanut Butter: 1/4 cup
+- Pears: 1 cup
+- Pineapple: 1 cup
+- Postum: 1 tsp
+- Pumpkin Pie Spice: 1 tsp
+- Raspberry Extract: 1 tsp
+- Red Hot Candy: 1/2 cup
+- Roasted Chicory: 1 tsp
+- Rum Extract: 1 tsp
+- Spirulina: 1 tsp
+- Strawberries: 1 cup
+- Strawberry Extract: 1 tsp
+- Tea: 3 bags
+- Vanilla Extract: 1 tsp
 Mix-ins (share, optional): 1/4 cup
-- Oreos
-- Wafer Cookies
-- Sugar Cookies
-- Peanut Butter Cookies
-- Chocolate Chip Cookies
-- Ladyfingers
-- Graham Crackers
-- Sugar Cone
-- Brownie
-- Chocolate Chunks
-- Chocolate Chips
-- Mini Chocolate Chips
-- White Chocolate
-- Peanut Butter Cups
-- Carmel
-- Mini marshmallows
-- Pistachios
-- Sliced Almonds
-- Peanuts
-- Nuts
-- Pretzels
-- Potato Chips
 - Black Cherries
+- Brownie
+- Carmel
+- Chocolate Chip Cookies
+- Chocolate Chips
+- Chocolate Chunks
+- Graham Crackers
+- Ladyfingers
+- Mini Chocolate Chips
+- Mini marshmallows
+- Nuts
+- Oreos
+- Peanut Butter Cookies
+- Peanut Butter Cups
+- Peanuts
+- Pistachios
+- Potato Chips
+- Pretzels
+- Sliced Almonds
+- Sugar Cone
+- Sugar Cookies
+- Wafer Cookies
+- White Chocolate
 ~~~
 
 ~~~ combinations
