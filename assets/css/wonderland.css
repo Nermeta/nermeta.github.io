@@ -1187,3 +1187,7 @@ body.is-leaving {
   }
   html { scroll-behavior: auto; }
 }
+
+/* "Part of … in the Garden", on anything that belongs to a skill */
+.skill-link { margin: .6rem 0; font-size: .88rem; line-height: 1.6; opacity: .95; }
+.skill-link a { color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }

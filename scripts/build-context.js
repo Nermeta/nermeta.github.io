@@ -120,7 +120,7 @@ function excerpt(content, maxLen = 200) {
 // ---------------------------------------------------------------------------
 const index = { generated_at: new Date().toISOString(), entries: [] };
 
-// Skills by slug. A study session takes its subject, audience and tags from its skill, and is hidden if the skill is.
+// Skills by slug. A leaf takes its subject, audience and tags from its skill, and is hidden if the skill is.
 const skills = {};
 const logDir = path.join(ROOT, '_learning-logs');
 if (fs.existsSync(logDir)) for (const f of fs.readdirSync(logDir).filter(f => /\.(md|markdown)$/i.test(f))) {
@@ -200,7 +200,7 @@ for (const { dir, type } of COLLECTIONS) {
       entry.difficulty     = meta.difficulty     || null;
       entry.tech_stack     = meta.tech_stack     || [];
       entry.estimated_read = meta.estimated_read || null;
-      if (recipe) { // like a study session, a recipe takes its audience and tags from its skill
+      if (recipe) { // like a leaf, a recipe takes its audience and tags from its skill
         const from = skills[meta.skill] || {}, names = (content.match(/^~~~ *combinations *\n([\s\S]*?)^~~~/m) || [])[1] || '';
         entry.recipe       = true;
         entry.combinations = names.split('\n').map(l => l.split(':')[0].trim()).filter(Boolean);

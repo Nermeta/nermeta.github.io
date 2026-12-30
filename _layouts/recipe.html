@@ -14,8 +14,7 @@ layout: default
     {% assign level = page.difficulty | downcase %}
     {% case level %}{% when "novice" %}{% assign suit = "♦" %}{% when "apprentice" %}{% assign suit = "♣" %}{% when "journeyman" %}{% assign suit = "♠" %}{% when "expert" %}{% assign suit = "♥" %}{% endcase %}
     {% if suit %}<p class="rc-level rc-level-{{ level }}"><span aria-hidden="true">{{ suit }}</span> {{ level | capitalize }}</p>{% endif %}
-    {% if page.skill %}{% assign skill = site.learning-logs | where: "slug", page.skill | first %}{% endif %}
-    {% if skill %}<p class="rc-skill">Part of <a href="{{ skill.url | relative_url }}">{{ skill.title }}</a> in the Garden</p>{% endif %}
+    {% include skill-link.html class="rc-skill" %}
   </header>
   <article class="rc-body" id="rcBody" data-title="{{ page.title | escape }}">{{ content }}</article>
   <div class="rc-print" id="rcPrint"></div>

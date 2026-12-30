@@ -1,0 +1,18 @@
+{% comment %}
+  "Recent practice" on a skill's page, from the Studio's daily logs in _data/daily (one file a day). Takes skill, its slug.
+  Only days with practice are listed, on purpose: no gaps, streaks or calendar. A note marked private is not shown.
+{% endcomment %}
+{% assign rows = "" | split: "" %}
+{% for day in site.data.daily %}{% if day[1].skills[include.skill] %}{% assign rows = rows | push: day[0] %}{% endif %}{% endfor %}
+{% assign rows = rows | sort | reverse %}
+{% if rows.size > 0 %}
+<section class="ll-sessions-section" aria-label="Recent practice">
+  <h2 class="ll-sessions-heading"><span class="ll-sessions-heading-text">Recent practice</span></h2>
+  <ul class="ll-practice">
+    {% for date in rows %}{% assign p = site.data.daily[date].skills[include.skill] %}
+    {% if forloop.index == 6 %}</ul><details class="ll-older"><summary>Show older</summary><ul class="ll-practice">{% endif %}
+    <li><time datetime="{{ date }}">{{ date | date: "%b %-d, %Y" }}</time><span>{{ p.did | join: ", " | escape }}{% if p.minutes %}{% if p.did %} · {% endif %}{{ p.minutes }} min{% endif %}{% if p.note and p.private != true %}<i>{{ p.note | escape }}</i>{% elsif p.did == nil and p.minutes == nil %}Practiced{% endif %}</span></li>
+    {% endfor %}
+  </ul>{% if rows.size > 5 %}</details>{% endif %}
+</section>
+{% endif %}

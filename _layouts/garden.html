@@ -3,31 +3,31 @@ layout: default
 ---
 {% comment %}
   garden.html — the Garden page.
-  Every skill (a learning log without `parent`) is a flower; every session log under it is a leaf that links to it.
+  Every skill (a learning log without `parent`) is a flower; every entry under it (one with `parent`) is a leaf that links to it.
   Subject (`domain`) sets the colour. The flower is `flower:` in the skill's front matter, else the garden picks one,
   oldest skill first, without repeating until all are used. So a new skill never changes the flowers already there.
 {% endcomment %}
 {% assign skills = site.learning-logs | where_exp: "l", "l.public != false" | where_exp: "l", "l.parent == nil" | sort: "date" | reverse %}
-{% assign sessions = site.learning-logs | where_exp: "l", "l.public != false" | where_exp: "l", "l.parent" | sort: "date" | reverse %}
+{% assign leaves = site.learning-logs | where_exp: "l", "l.public != false" | where_exp: "l", "l.parent" | sort: "date" | reverse %}
 
 <main class="gd" id="main-content">
   <header class="gd-head">
     <h1>{{ page.title }}</h1>
-    <p>Everything I’m learning, planted here. Each study session grows a leaf, and a finished skill comes into bloom.</p>
+    <p>Everything I’m learning, planted here. Each leaf is something I learned or thought about, and a finished skill comes into bloom.</p>
   </header>
   <div class="gd-filter" id="gdFilter" role="group" aria-label="Show one subject" hidden></div>
   <p class="gd-note" id="gdNote" role="status"></p>
 
   <div class="gd-rows" id="gdRows"><div class="gd-row">
     {% for s in skills %}
-    {% assign mine = sessions | where: "parent", s.slug | reverse %}
+    {% assign mine = leaves | where: "parent", s.slug | reverse %}
     <article class="gd-plot" data-slug="{{ s.slug | escape }}" data-date="{{ s.date | date: '%s' }}" data-domain="{{ s.domain | default: 'Other' | escape }}" data-status="{{ s.status | default: 'not-started' | escape }}" data-flower="{{ s.flower | default: '' | escape }}">
       <script type="application/json">[{% for e in mine %}{"t":{{ e.title | jsonify | replace: '</', '<\/' }},"u":{{ e.url | relative_url | jsonify }}}{% unless forloop.last %},{% endunless %}{% endfor %}]</script>
       <div class="gd-plant"></div>
       <a class="gd-tag" href="{{ s.url | relative_url }}">
         <span class="gd-dom">{{ s.domain | default: "Other" }}</span>
         <b>{{ s.title }}</b>
-        <span>{{ s.status | default: "not-started" | replace: "-", " " }}{% if mine.size > 0 %}, {{ mine.size }} {% if mine.size == 1 %}session{% else %}sessions{% endif %}{% endif %}</span>
+        <span>{{ s.status | default: "not-started" | replace: "-", " " }}{% if mine.size > 0 %}, {{ mine.size }} {% if mine.size == 1 %}leaf{% else %}leaves{% endif %}{% endif %}</span>
         {% for r in s.requires %}{% assign req = skills | where: "slug", r | first %}{% if req %}<span class="gd-req">Builds on {{ req.title }}</span>{% endif %}{% endfor %}
       </a>
     </article>
@@ -35,10 +35,10 @@ layout: default
   </div></div>
   {% if skills.size == 0 %}<p class="gd-note">Nothing planted yet.</p>{% endif %}
 
-  {% if sessions.size > 0 %}
+  {% if leaves.size > 0 %}
   <section class="gd-log">
-    <h2>Latest study sessions</h2>
-    {% for e in sessions limit: 8 %}{% assign p = skills | where: "slug", e.parent | first %}
+    <h2>Newest leaves</h2>
+    {% for e in leaves limit: 8 %}{% assign p = skills | where: "slug", e.parent | first %}
     <a href="{{ e.url | relative_url }}"><time datetime="{{ e.date | date_to_xmlschema }}">{{ e.date | date: "%b %-d, %Y" }}</time><span class="gd-what"><b>{{ e.title }}</b><i>{{ e.summary }}</i></span><em>{{ p.title }}</em></a>{% endfor %}
   </section>
   {% endif %}
@@ -212,7 +212,7 @@ layout: default
     });
     if (!idle) g += put(130 + lean, top, lean * .3, 1.12, F.draw({ open: .25 + grown * .55, done, c, r }));
     const y0 = top - (idle ? 40 : 150);
-    plot.querySelector('.gd-plant').innerHTML = `<svg viewBox="0 ${y0} 260 ${404 - y0}" role="group" aria-label="${d.flower}, ${n} study session${n === 1 ? '' : 's'}"><defs><radialGradient id="gd-glow${id}"><stop stop-color="${c[0]}" stop-opacity=".4"/><stop offset="1" stop-color="${c[0]}" stop-opacity="0"/></radialGradient></defs><g class="gd-sway">${g}</g></svg>`;
+    plot.querySelector('.gd-plant').innerHTML = `<svg viewBox="0 ${y0} 260 ${404 - y0}" role="group" aria-label="${d.flower}, ${n} ${n === 1 ? 'leaf' : 'leaves'}"><defs><radialGradient id="gd-glow${id}"><stop stop-color="${c[0]}" stop-opacity=".4"/><stop offset="1" stop-color="${c[0]}" stop-opacity="0"/></radialGradient></defs><g class="gd-sway">${g}</g></svg>`;
   }
   plots.forEach(plant);
 
