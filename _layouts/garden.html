@@ -66,9 +66,9 @@ layout: default
 .gd-plant a { pointer-events: auto; cursor: pointer; outline: none; }
 .gd-plant .leaf { transition: fill .2s; }
 .gd-plant a:hover .leaf, .gd-plant a:focus-visible .leaf { fill: #8df0b9; }
-.gd-sway { transform-origin: 50% 100%; animation: gd-sway 7s ease-in-out infinite alternate; }
-.gd-plot:nth-child(even) .gd-sway { animation-duration: 8.5s; animation-delay: -3s; }
-@keyframes gd-sway { from { transform: rotate(-.9deg); } to { transform: rotate(.9deg); } }
+.gd-sway { transform-origin: 50% 100%; animation: gd-sway 5s ease-in-out infinite alternate; }
+.gd-plot:nth-child(even) .gd-sway { animation-duration: 6.2s; animation-delay: -3s; }
+@keyframes gd-sway { from { transform: rotate(-2.5deg); } to { transform: rotate(2.5deg); } }
 @media (prefers-reduced-motion: reduce) { .gd-sway { animation: none; } }
 .gd-tag { position: relative; z-index: 3; display: block; width: 224px; max-width: 100%; box-sizing: border-box; margin-top: 22px; min-height: 118px; padding: .8rem 1rem .9rem; text-align: center; background: #2b2130; border: 1px solid #6b5140; border-radius: 6px; color: #eadfe8; text-decoration: none; font-size: .88rem; }
 .gd-tag:hover, .gd-tag:focus-visible { border-color: #d8b080; color: #fff; }
