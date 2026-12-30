@@ -51,6 +51,9 @@ collections:
   writeups:
     output: true
     permalink: /writeups/:name/
+  journeys:
+    output: true
+    permalink: /journeys/:name/
 
 # ── Frontmatter defaults ───────────────────────────────────────
 defaults:
@@ -89,6 +92,12 @@ defaults:
       type: "writeups"
     values:
       layout: writeup
+      public: true
+  - scope:
+      path: ""
+      type: "journeys"
+    values:
+      layout: journey
       public: true
   - scope:
       path: ""

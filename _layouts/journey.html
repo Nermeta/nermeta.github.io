@@ -1,0 +1,30 @@
+---
+layout: default
+---
+{% comment %} One journey, then everything that came from it. Those pieces are listed without dates on purpose. {% endcomment %}
+<main class="page-content jr" id="main-content">
+  <a class="jr-back" href="{{ '/journeys/' | relative_url }}">&larr; Journeys</a>
+  <header class="jr-top">
+    <p class="jr-where">{{ page.region }}{% if page.year %} &middot; {{ page.season | capitalize }} {{ page.year }}{% endif %}</p>
+    <h1>{{ page.title }}</h1>
+    {% if page.summary %}<p class="jr-sum">{{ page.summary }}</p>{% endif %}
+    {% capture fed %}{% for slug in page.subjects %}{% assign s = site.learning-logs | where: "slug", slug | first %}{% if s and s.public != false %}<a href="{{ s.url | relative_url }}">{{ s.title }}</a>{% endif %}{% endfor %}{% endcapture %}
+    {% assign fed = fed | strip %}{% if fed != "" %}<p class="jr-fed"><span>What it fed</span>{{ fed }}</p>{% endif %}
+  </header>
+  <div class="post-body jr-body">{{ content }}</div>
+
+  {% assign mine = site.learning-logs | concat: site.deep-dives | concat: site.tutorials | concat: site.writeups | concat: site.book-reviews | where: "journey", page.slug | where_exp: "x", "x.public != false" | sort: "title" %}
+  {% include skill-cards.html title="From this journey" items=mine undated=true %}
+</main>
+<style>
+.jr-back { color: #a9a0bd; font-size: .9rem; }
+.jr-top { margin: 1.5rem 0 2rem; }
+.jr-top h1 { font-family: var(--font-display); color: #cfd8ff; font-size: clamp(1.7rem, 5vw, 2.4rem); line-height: 1.25; margin: .3rem 0 .6rem; }
+.jr-where { color: #e3b77f; margin: 0; }
+.jr-sum { color: #b9b0cb; font-size: 1.08rem; line-height: 1.6; margin: 0; }
+.jr-fed { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: 1.1rem 0 0; }
+.jr-fed span { color: #a9a0bd; font-size: .88rem; margin-right: .25rem; }
+.jr-fed a { border: 1px solid #4f9c78; border-radius: 999px; padding: .3rem .85rem; color: #b9e6c9; font-size: .9rem; text-decoration: none; }
+.jr-fed a:hover { background: #1d4a3a; color: #fff; }
+.jr-body { margin-bottom: 3rem; }
+</style>

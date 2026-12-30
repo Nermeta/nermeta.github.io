@@ -54,6 +54,7 @@ layout: default
             <span class="ll-tag">{{ tag }}</span>
           {% endfor %}
         </div>
+        {% include journey-link.html %}
       </header>
 
       <div class="ll-session-body post-body">
@@ -120,6 +121,9 @@ layout: default
 
     {% assign emblems = site.certifications | where: "skill", page_slug | where_exp: "x", "x.public != false" | sort: "title" %}
     {% include skill-cards.html title="Emblems" items=emblems %}
+
+    {% assign trips = site.journeys | where_exp: "j", "j.public != false" | where_exp: "j", "j.subjects contains page_slug" | sort: "title" %}
+    {% include skill-cards.html title="Journeys" items=trips %}
 
     {% include recent-practice.html skill=page_slug %}
 
@@ -247,80 +251,7 @@ layout: default
 }
 .ll-session-body { margin-top: 1.5rem; }
 
-/* ── Session list (on skill page) ────────────────────────────── */
-.ll-sessions-section {
-  border-top: 1px solid var(--border);
-  padding-top: 2.5rem;
-}
-.ll-sessions-heading {
-  display: flex;
-  align-items: baseline;
-  gap: 0.75rem;
-  margin-bottom: 1.5rem;
-}
-.ll-sessions-heading-text {
-  font-family: var(--font-display);
-  font-size: var(--text-xl);
-  color: var(--fg);
-  letter-spacing: 0.04em;
-}
-.ll-sessions-count {
-  font-size: var(--text-sm);
-  color: var(--fg-muted);
-  font-family: var(--font-body);
-  font-weight: 400;
-}
-.ll-sessions-list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-}
-.ll-session-card {
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--bg-surface);
-  transition: border-color var(--ease), box-shadow var(--ease);
-}
-.ll-session-card:hover {
-  border-color: var(--aqua-border);
-  box-shadow: 0 0 16px rgba(0,229,204,0.08);
-}
-.ll-session-card-link {
-  display: block;
-  padding: 1rem 1.25rem;
-  text-decoration: none;
-  color: inherit;
-}
-.ll-session-card-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 1rem;
-  margin-bottom: 0.4rem;
-}
-.ll-session-card-title {
-  font-family: var(--font-display);
-  font-size: var(--text-base);
-  color: var(--fg);
-  font-weight: 600;
-  letter-spacing: 0.02em;
-}
-.ll-session-card-summary {
-  font-size: var(--text-sm);
-  color: var(--fg-secondary);
-  line-height: 1.6;
-  margin: 0 0 0.4rem;
-}
-.ll-session-card-date {
-  font-size: var(--text-xs);
-  color: var(--fg-muted);
-}
-
 /* ── Recent practice ─────────────────────────────────────────── */
-.ll-skill-page .ll-sessions-section { margin-bottom: 2.5rem; }
 .ll-practice { list-style: none; margin: 0; padding: 0; }
 .ll-practice li { display: grid; grid-template-columns: 7.5rem 1fr; gap: 0.25rem 1rem; padding: 0.7rem 0; border-top: 1px solid var(--border); font-size: var(--text-sm); line-height: 1.6; }
 .ll-practice time { color: var(--fg-muted); }

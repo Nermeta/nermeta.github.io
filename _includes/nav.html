@@ -15,6 +15,7 @@
       <li><a href="{{ '/tutorials/' | relative_url }}" {% if page.collection == 'tutorials' %}aria-current="page"{% endif %}>Explorations</a></li>
       <li><a href="{{ '/certifications/' | relative_url }}" {% if page.collection == 'certifications' %}aria-current="page"{% endif %}>Emblems</a></li>
       <li><a href="{{ '/writeups/' | relative_url }}" {% if page.collection == 'writeups' %}aria-current="page"{% endif %}>Field Notes</a></li>
+      {% assign journeys = site.journeys | where_exp: "j", "j.public != false" %}{% if journeys.size > 0 %}<li><a href="{{ '/journeys/' | relative_url }}" {% if page.collection == 'journeys' %}aria-current="page"{% endif %}>Journeys</a></li>{% endif %}
       <li><a href="{{ '/about/' | relative_url }}" {% if page.url == '/about/' %}aria-current="page"{% endif %}>About</a></li>
       <li><a href="{{ '/resume/' | relative_url }}" {% if page.url == '/resume/' %}aria-current="page"{% endif %}>Résumé</a></li>
     </ul>

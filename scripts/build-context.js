@@ -88,6 +88,7 @@ const COLLECTIONS = [
   { dir: '_deep-dives',     type: 'deep-dive'      },
   { dir: '_tutorials',      type: 'tutorial'       },
   { dir: '_writeups',       type: 'writeup'        },
+  { dir: '_journeys',       type: 'journey'        },
   { dir: '_posts',          type: 'post'           },
 ];
 
@@ -208,6 +209,12 @@ for (const { dir, type } of COLLECTIONS) {
         entry.tags         = [...new Set([...entry.tags, ...(from.tags || [])])];
         entry.audience     = entry.audience.length ? entry.audience : from.audience || [];
       }
+    }
+
+    if (type === 'journey') {
+      entry.region   = meta.region   || null;
+      entry.when     = [meta.season, meta.year].filter(Boolean).join(' ') || null;
+      entry.subjects = (meta.subjects || []).map(s => (skills[s] || {}).public === false ? null : (skills[s] || {}).title).filter(Boolean);
     }
 
     if (type === 'writeup') {

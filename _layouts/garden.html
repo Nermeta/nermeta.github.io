@@ -3,9 +3,9 @@ layout: default
 ---
 {% comment %}
   garden.html — the Garden page.
-  Every skill (a learning log without `parent`) is a flower; every entry under it (one with `parent`) is a leaf that links to it.
-  Subject (`domain`) sets the colour. The flower is `flower:` in the skill's front matter, else the garden picks one,
-  oldest skill first, without repeating until all are used. So a new skill never changes the flowers already there.
+  Every subject (a learning log without `parent`) is a flower; every entry under it (one with `parent`) is a leaf that links to it.
+  Its area (`domain`) sets the colour. The flower is `flower:` in the subject's front matter, else the garden picks one,
+  oldest subject first, without repeating until all are used. So a new subject never changes the flowers already there.
 {% endcomment %}
 {% assign skills = site.learning-logs | where_exp: "l", "l.public != false" | where_exp: "l", "l.parent == nil" | sort: "date" | reverse %}
 {% assign leaves = site.learning-logs | where_exp: "l", "l.public != false" | where_exp: "l", "l.parent" | sort: "date" | reverse %}
@@ -13,9 +13,9 @@ layout: default
 <main class="gd" id="main-content">
   <header class="gd-head">
     <h1>{{ page.title }}</h1>
-    <p>Everything I’m learning, planted here. Each leaf is something I learned or thought about, and a finished skill comes into bloom.</p>
+    <p>Everything I’m learning, planted here. Each leaf is something I learned or thought about, and a finished subject comes into bloom.</p>
   </header>
-  <div class="gd-filter" id="gdFilter" role="group" aria-label="Show one subject" hidden></div>
+  <div class="gd-filter" id="gdFilter" role="group" aria-label="Show one area" hidden></div>
   <p class="gd-note" id="gdNote" role="status"></p>
 
   <div class="gd-bed">
@@ -122,7 +122,7 @@ layout: default
   const rowsEl = document.getElementById('gdRows'), plots = [...rowsEl.querySelectorAll('.gd-plot')];
   if (!plots.length) return;
   const STEM = '#2f7d58', EDGE = 'stroke="rgba(20,10,30,.35)" stroke-width="1"';
-  // main, light, deep. One per subject, in the order subjects were first planted.
+  // main, light, deep. One per area, in the order areas were first planted.
   const COLOURS = [['#e0803a', '#ffc98a', '#a34f1c'], ['#c04be0', '#ee9cff', '#7a2396'], ['#2fa9c9', '#a5efff', '#176a86'], ['#e0567f', '#ffb3c8', '#972b4d'],
     ['#dcae2c', '#ffe98f', '#94701a'], ['#6a74e6', '#bcc4ff', '#3a3fa3'], ['#d9d2e6', '#ffffff', '#9a8fb3'], ['#cf3b3b', '#ff9d8c', '#841e26']];
   const random = seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -270,7 +270,7 @@ layout: default
   rowsEl.addEventListener('scroll', showArrows, { passive: true });
   addEventListener('resize', showArrows);
 
-  /* Show one subject, or what the chat asks for */
+  /* Show one area, or what the chat asks for */
   const bar = document.getElementById('gdFilter'), note = document.getElementById('gdNote'), subjects = Object.keys(colours).sort();
   const chips = ['', ...subjects].map(s => {
     const b = document.createElement('button'); b.type = 'button';
@@ -286,7 +286,7 @@ layout: default
     if (status) {
       const n = seen().length, words = status.replace('-', ' '), all = document.createElement('button');
       all.type = 'button'; all.textContent = 'Show everything'; all.addEventListener('click', () => show('', ''));
-      note.append(n ? `Showing skills that are ${words}. ` : `Nothing here is ${words}${status === 'completed' ? ' yet' : ''}. `, all);
+      note.append(n ? `Showing subjects that are ${words}. ` : `Nothing here is ${words}${status === 'completed' ? ' yet' : ''}. `, all);
     }
     layOut();
   }

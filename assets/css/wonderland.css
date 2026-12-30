@@ -318,7 +318,7 @@ tr:last-child td { border-bottom: none; }
 .nav-toggle[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
 .nav-toggle[aria-expanded="true"] span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
 
-@media (max-width: 720px) {
+@media (max-width: 1040px) { /* all nine links need this much room */
   .nav-toggle { display: flex; }
 
   .nav-links {
@@ -1188,6 +1188,79 @@ body.is-leaving {
   html { scroll-behavior: auto; }
 }
 
-/* "Part of … in the Garden", on anything that belongs to a skill */
+/* "Part of … in the Garden" and "From the journey …" */
 .skill-link { margin: .6rem 0; font-size: .88rem; line-height: 1.6; opacity: .95; }
 .skill-link a { color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+
+/* ── CARDS (_includes/skill-cards.html), on subject and journey pages ── */
+.ll-sessions-section {
+  border-top: 1px solid var(--border);
+  padding-top: 2.5rem;
+}
+.ll-sessions-heading {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+.ll-sessions-heading-text {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  color: var(--fg);
+  letter-spacing: 0.04em;
+}
+.ll-sessions-count {
+  font-size: var(--text-sm);
+  color: var(--fg-muted);
+  font-family: var(--font-body);
+  font-weight: 400;
+}
+.ll-sessions-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.ll-session-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-surface);
+  transition: border-color var(--ease), box-shadow var(--ease);
+}
+.ll-session-card:hover {
+  border-color: var(--aqua-border);
+  box-shadow: 0 0 16px rgba(0,229,204,0.08);
+}
+.ll-session-card-link {
+  display: block;
+  padding: 1rem 1.25rem;
+  text-decoration: none;
+  color: inherit;
+}
+.ll-session-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  margin-bottom: 0.4rem;
+}
+.ll-session-card-title {
+  font-family: var(--font-display);
+  font-size: var(--text-base);
+  color: var(--fg);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+.ll-session-card-summary {
+  font-size: var(--text-sm);
+  color: var(--fg-secondary);
+  line-height: 1.6;
+  margin: 0 0 0.4rem;
+}
+.ll-session-card-date {
+  font-size: var(--text-xs);
+  color: var(--fg-muted);
+}
+.ll-sessions-section { margin-bottom: 2.5rem; }

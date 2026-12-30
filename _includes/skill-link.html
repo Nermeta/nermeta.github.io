@@ -1,3 +1,4 @@
-{% comment %} "Part of … in the Garden", on anything with `skill:` in its front matter. Takes class. {% endcomment %}
+{% comment %} "Part of … in the Garden", on anything with `skill:` in its front matter. Then its journey, if it has one. Takes class. {% endcomment %}
 {%- if page.skill -%}{%- assign its_skill = site.learning-logs | where: "slug", page.skill | first -%}
 {%- if its_skill and its_skill.public != false -%}<p class="{{ include.class | default: 'skill-link' }}">Part of <a href="{{ its_skill.url | relative_url }}">{{ its_skill.title }}</a> in the Garden</p>{%- endif -%}{%- endif -%}
+{% include journey-link.html class=include.class %}
