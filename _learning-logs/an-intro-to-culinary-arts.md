@@ -7,6 +7,7 @@ subject: Culinary Arts
 domain: Culinary Arts
 status: in-progress
 flower: rose
+rhythm: [Read Cookbook, Practiced A recipe, Practiced A Technique]
 tags: [culinary-arts, cooking]
 audience: [general]
 summary: "The Basics to get you started in cooking. Utilizing popular home Appliances"
