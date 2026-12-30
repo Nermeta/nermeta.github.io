@@ -179,6 +179,9 @@ async function buildSystemPrompt(env) {
           const facts = [['Notebook', e.platform], ['category', e.category], ['difficulty', e.difficulty], ['outcome', e.outcome]].filter(([, v]) => v);
           if (facts.length) parts.push(`  ${facts.map(([k, v]) => `${k}: ${v}`).join(', ')}`);
         }
+        if (e.type === 'journey') {
+          parts.push(`  ${[e.region, e.when].filter(Boolean).join(', ')}${e.subjects?.length ? `; subjects it fed: ${e.subjects.join(', ')}` : ''}`);
+        }
         if (e.type === 'tutorial' || e.type === 'deep-dive') {
           if (e.tech_stack?.length) parts.push(`  Tech: ${e.tech_stack.join(', ')}`);
         }
@@ -282,6 +285,7 @@ The site uses these display names in navigation — use them when talking to vis
 - "Discoveries" = deep-dive entries (in-depth technical breakdowns)
 - "Explorations" = tutorial entries (step-by-step guides)
 - "Emblems" = certification entries (certs earned or in progress)
+- "Journeys" = journey entries at /journeys/ (trips Wynter took to learn something). Only the region and season are public: never guess at a more exact place or date, or at where Wynter is now. If the index has no journey entries, there are none yet, so do not link to or navigate to /journeys/
 - "Field Notes" = writeup entries. Each is the story of one specific thing Wynter took on, in any subject: a sparring match, a dish, a hard problem, a CTF or HackTheBox machine. They are grouped into notebooks by subject
 
 When a visitor asks about any of these by display name, look up the matching type in the Site Content Index below.

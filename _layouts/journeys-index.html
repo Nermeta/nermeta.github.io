@@ -1,0 +1,41 @@
+---
+layout: default
+---
+{% comment %}
+  Journeys: where learning took me, newest first, as stars on a line. A journey has a region, season and year, and nothing more exact.
+  Until there is one, nothing links here (see nav.html) and the page goes back to the start.
+{% endcomment %}
+{% assign trips = site.journeys | where_exp: "j", "j.public != false" %}
+{% assign years = trips | where_exp: "j", "j.year" | map: "year" | uniq | sort | reverse %}
+{% assign seasons = "winter,autumn,summer,spring" | split: "," %}
+<main class="page-content" id="main-content">
+{% if trips.size == 0 %}
+  <meta name="robots" content="noindex">
+  <script>location.replace({{ '/' | relative_url | jsonify }});</script>
+  <p>Nothing here yet. <a href="{{ '/' | relative_url }}">Back to the start</a></p>
+{% else %}
+  <header class="jr-head">
+    <h1>Journeys</h1>
+    <p>Places I went to learn something, and what I came home with.</p>
+  </header>
+  <ol class="jr-stars">
+    {% for y in years %}{% for s in seasons %}{% for j in trips %}{% if j.year == y and j.season == s %}
+    <li><a href="{{ j.url | relative_url }}"><b>{{ j.title }}</b><span>{{ j.region }} &middot; {{ j.season | capitalize }} {{ j.year }}</span>{% if j.summary %}<i>{{ j.summary }}</i>{% endif %}</a></li>
+    {% endif %}{% endfor %}{% endfor %}{% endfor %}
+  </ol>
+{% endif %}
+</main>
+<style>
+.jr-head { text-align: center; margin-bottom: 3rem; }
+.jr-head h1 { font-family: var(--font-display); font-size: 2.5rem; color: #cfd8ff; margin: 0 0 .6rem; }
+.jr-head p { color: #a9a0bd; margin: 0; line-height: 1.6; }
+.jr-stars { list-style: none; margin: 0 auto; padding: 0; max-width: 36rem; }
+.jr-stars li { position: relative; padding: 0 0 2.5rem 2.75rem; }
+.jr-stars li::before { content: ""; position: absolute; left: .5rem; top: .55rem; width: 9px; height: 9px; border-radius: 50%; background: #fff; box-shadow: 0 0 10px 3px rgba(190,205,255,.75); }
+.jr-stars li:not(:last-child)::after { content: ""; position: absolute; left: calc(.5rem + 4px); top: 1.6rem; bottom: .1rem; width: 1px; background: rgba(190,205,255,.35); }
+.jr-stars a { display: block; color: var(--fg); text-decoration: none; }
+.jr-stars b { display: block; font-size: 1.2rem; line-height: 1.4; }
+.jr-stars a:hover b, .jr-stars a:focus-visible b { color: #cfd8ff; text-decoration: underline; text-underline-offset: 4px; }
+.jr-stars span { display: block; color: #e3b77f; font-size: .92rem; margin: .2rem 0; }
+.jr-stars i { display: block; font-style: normal; color: #a9a0bd; line-height: 1.6; }
+</style>

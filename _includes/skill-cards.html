@@ -1,6 +1,6 @@
 {% comment %}
   A list of cards on a skill's page. Takes title and items (entries of any collection); newest first is up to the caller.
-  Leaves show their date. Other entries show which section they live in, and emblems their status.
+  Leaves show their date, unless undated is true (a journey's page doesn't say which day you were where). Other entries show which section they live in, and emblems their status.
 {% endcomment %}
 {% if include.items.size > 0 %}
 <section class="ll-sessions-section" aria-label="{{ include.title }}">
@@ -12,7 +12,8 @@
     {% for item in include.items %}
     {% assign link = item.url %}{% assign note = "" %}
     {% case item.collection %}
-      {% when "learning-logs" %}{% assign note = item.date | date: "%b %d, %Y" %}
+      {% when "learning-logs" %}{% if include.undated %}{% assign note = "Leaf" %}{% else %}{% assign note = item.date | date: "%b %d, %Y" %}{% endif %}
+      {% when "journeys" %}{% assign note = item.region %}
       {% when "tutorials" %}{% if item.layout == "recipe" %}{% assign note = "Recipe" %}{% else %}{% assign note = "Exploration" %}{% endif %}
       {% when "deep-dives" %}{% assign note = "Discovery" %}
       {% when "writeups" %}{% assign note = "Field Note" %}
