@@ -420,7 +420,7 @@ const SITE_ANCHORS = [
   { re: /\bwynter\b/i,                                                                          w: 12 },
   { re: /\b(?:homelab|home lab|proxmox|truenas|pfsense|pihole)\b/i,                            w: 10 },
   { re: /\b(?:active directory|kerberos|ldap|powershell|group policy)\b/i,                    w: 10 },
-  { re: /\b(?:ctf|hack ?the ?box|htb|tryhackme|writeup)\b/i,                                  w: 10 },
+  { re: /\b(?:ctf|hack ?the ?box|htb|tryhackme|writeups?|field ?notes?)\b/i,                                  w: 10 },
   { re: /\b(?:certification|comptia|security\+|network\+|aws|gcp|azure)\b/i,                  w:  8 },
   { re: /\b(?:tutorial|guide|walkthrough|deep.?dive|learning log|chronicle|garden)\b/i,       w:  6 },
   { re: /\b(?:python|bash|linux|windows server|docker|kubernetes|ansible)\b/i,                w:  5 },

@@ -17,11 +17,8 @@ layout: default
       <header class="fn-post-cover">
         <a class="fn-back" href="{{ '/writeups/' | relative_url }}">← Field Notes</a>
 
-        {% if page.platform %}
-        <span class="fn-stamp fn-stamp--{{ page.platform | downcase | replace: ' ', '-' }}">
-          {{ page.platform }}
-        </span>
-        {% endif %}
+        {% capture book %}{% include notebook.html note=page %}{% endcapture %}
+        <span class="fn-stamp fn-stamp--{{ book | slugify }}">{{ book }}</span>
 
         <h1 class="fn-post-title">{{ page.title }}</h1>
         {% include skill-link.html %}
@@ -41,14 +38,14 @@ layout: default
           {% endif %}
           {% if page.date %}
           <div class="fn-vital">
-            <span class="fn-vital-label">Completed</span>
+            <span class="fn-vital-label">Date</span>
             <span class="fn-vital-value">{{ page.date | date: "%b %d, %Y" }}</span>
           </div>
           {% endif %}
           {% if page.outcome %}
           <div class="fn-vital">
             <span class="fn-vital-label">Outcome</span>
-            <span class="fn-vital-value fn-vital-value--{{ page.outcome }}">{{ page.outcome | capitalize }}</span>
+            <span class="fn-vital-value fn-vital-value--{{ page.outcome | slugify }}">{{ page.outcome | capitalize }}</span>
           </div>
           {% endif %}
         </div>
@@ -244,7 +241,7 @@ layout: default
   text-transform: capitalize;
 }
 
-.fn-vital-value--completed { color: var(--fn-diff-easy); }
+.fn-vital-value--completed, .fn-vital-value--went-well { color: var(--fn-diff-easy); }
 
 .fn-difficulty {
   font-weight: 700;

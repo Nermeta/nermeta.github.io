@@ -1,0 +1,4 @@
+{%- comment -%} The notebook a field note is kept in: its own, else its skill's domain. Takes note; whitespace-free, so it can be captured. {%- endcomment -%}
+{%- assign nb = include.note.platform | default: "" | strip -%}
+{%- if nb == "" and include.note.skill -%}{%- assign nb_skill = site.learning-logs | where: "slug", include.note.skill | first -%}{%- assign nb = nb_skill.domain | default: "" | strip -%}{%- endif -%}
+{{- nb | default: "Everything else" -}}

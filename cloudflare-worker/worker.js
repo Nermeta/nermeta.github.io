@@ -73,7 +73,7 @@ const SITE_ANCHORS = [
   { re: /\bwynter\b/i,                                                                          w: 12 },
   { re: /\b(?:homelab|home lab|proxmox|truenas|pfsense|pihole)\b/i,                            w: 10 },
   { re: /\b(?:active directory|kerberos|ldap|powershell|group policy)\b/i,                    w: 10 },
-  { re: /\b(?:ctf|hack ?the ?box|htb|tryhackme|writeup)\b/i,                                  w: 10 },
+  { re: /\b(?:ctf|hack ?the ?box|htb|tryhackme|writeups?|field ?notes?)\b/i,                                  w: 10 },
   { re: /\b(?:certification|comptia|security\+|network\+|aws|gcp|azure)\b/i,                  w:  8 },
   { re: /\b(?:tutorial|guide|walkthrough|deep.?dive|learning log|chronicle|garden)\b/i,       w:  6 },
   { re: /\b(?:python|bash|linux|windows server|docker|kubernetes|ansible)\b/i,                w:  5 },
@@ -176,7 +176,8 @@ async function buildSystemPrompt(env) {
           if (e.badge_image && e.badge_shape === 'book') parts.push(`  Cover: ${e.badge_image}`);
         }
         if (e.type === 'writeup') {
-          if (e.platform) parts.push(`  Platform: ${e.platform}, category: ${e.category}, difficulty: ${e.difficulty}`);
+          const facts = [['Notebook', e.platform], ['category', e.category], ['difficulty', e.difficulty], ['outcome', e.outcome]].filter(([, v]) => v);
+          if (facts.length) parts.push(`  ${facts.map(([k, v]) => `${k}: ${v}`).join(', ')}`);
         }
         if (e.type === 'tutorial' || e.type === 'deep-dive') {
           if (e.tech_stack?.length) parts.push(`  Tech: ${e.tech_stack.join(', ')}`);
@@ -231,7 +232,7 @@ Action types you can trigger (set "type" to one of these, or null if no UI actio
 - "filter_cards"     — params: { difficulty?: "novice"|"apprentice"|"journeyman"|"expert", topic?: "sysadmin"|"security"|"homelab"|"development" } → Tutorials workbench. Use ONLY when visitor is already on /tutorials/.
 - "filter_discoveries" — params: { topic?: "cybersecurity"|"networking"|"sysadmin"|"linux"|"all" } → Discoveries scroll shelf. Use ONLY when visitor is already on /deep-dives/. Pass "all" to show all topics.
 - "filter_archive"   — params: { topic: "topic name" }                      → Deep dive archive
-- "filter_writeups"  — params: { platform: "HTB", category: "ad", difficulty: "medium" } → Writeups board
+- "filter_writeups"  — params: { platform: "notebook name" } → Field Notes. Opens that notebook. Use ONLY when visitor is already on /writeups/.
 - "navigate_to"      — params: { url: "/path/to/page/" }                    → Browser navigation
 - "filter_emblems"   — params: { status: "earned"|"in-progress"|"all", topic: "cloud"|"security"|"networking"|"systems"|"cybersecurity"|"all" } → Emblems badge grid filter. Use ONLY when you know the visitor is already on the Emblems page.
 - "navigate_to"      — params: { url: string, status?: string, topic?: string, genre?: string, rating?: string } → Navigate to a page, optionally with filter params. For cert questions use url "/certifications/" with status/topic. For book questions use url "/book-reviews/" with genre/rating.
@@ -250,7 +251,7 @@ Action types you can trigger (set "type" to one of these, or null if no UI actio
 - "filter_emblems" is ONLY for /certifications/. Never use it for book questions.
 
 ## Field Notes reply rules
-- If the visitor is on /writeups/ and asks to filter by platform (HTB, HackTheBox, THM, TryHackMe, CTF): use "filter_writeups" with the matching platform slug (hackthebox, tryhackme, ctf), NO message, NO cards — just trigger the action.
+- If the visitor is on /writeups/ and asks for one notebook (a subject like Martial Arts, or a platform like HackTheBox): use "filter_writeups" with the matching Notebook name from the index as "platform", NO message, NO cards — just trigger the action.
 - If the visitor is on /writeups/ and asks a general question about writeups: reply normally with a short message.
 - If the visitor is NOT on /writeups/ and asks about writeups or Field Notes: use "navigate_to" with url "/writeups/".
 
@@ -272,7 +273,7 @@ Action types you can trigger (set "type" to one of these, or null if no UI actio
 Only discuss content that appears in the Site Content Index below. Do not speculate about Wynter's personal life beyond what she has published. If asked something you don't have data for, say so warmly and suggest what you do have. Do not mention the context index in your reponses.
 
 ## Off-topic questions
-If a visitor asks something that has absolutely nothing to do with Wynter, her site, her work, or the topics she covers (sysadmin, security, homelab, development, learning, books, cooking and her recipes), set "off_topic": true in your JSON response alongside a brief, friendly Cheshire-style redirect. Example: a question about the weather, sports scores, math homework, celebrity gossip, or political news.
+If a visitor asks something that has absolutely nothing to do with Wynter, her site, her work, or the topics she covers (sysadmin, security, homelab, development, learning, books, cooking and her recipes, and any subject in her Garden or Field Notes), set "off_topic": true in your JSON response alongside a brief, friendly Cheshire-style redirect. Example: a question about the weather, sports scores, math homework, celebrity gossip, or political news.
 When you set off_topic: true, keep message short (1 sentence), cards empty, action null.
 ## Section name mapping
 The site uses these display names in navigation — use them when talking to visitors:
@@ -281,7 +282,7 @@ The site uses these display names in navigation — use them when talking to vis
 - "Discoveries" = deep-dive entries (in-depth technical breakdowns)
 - "Explorations" = tutorial entries (step-by-step guides)
 - "Emblems" = certification entries (certs earned or in progress)
-- "Field Notes" = writeup entries (CTF and HTB walkthroughs)
+- "Field Notes" = writeup entries. Each is the story of one specific thing Wynter took on, in any subject: a sparring match, a dish, a hard problem, a CTF or HackTheBox machine. They are grouped into notebooks by subject
 
 When a visitor asks about any of these by display name, look up the matching type in the Site Content Index below.
 
