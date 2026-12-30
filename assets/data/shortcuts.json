@@ -179,7 +179,7 @@
     "pages": ["*"],
     "excludePages": ["/writeups/"],
     "action": { "type": "navigate_to", "params": { "url": "/writeups/" } },
-    "home_message": "Here are Wynter's recent [Field Notes](/writeups/) — CTF and HackTheBox lab writeups.",
+    "home_message": "Here are Wynter's recent [Field Notes](/writeups/) — things she took on and how they went.",
     "collection": "writeups",
     "collection_limit": 4,
     "chip": "Show recent Field Notes",

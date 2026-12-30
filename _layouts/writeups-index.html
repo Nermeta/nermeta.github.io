@@ -2,29 +2,23 @@
 layout: default
 ---
 
-{% comment %} Group writeups by platform {% endcomment %}
-{% assign all_writeups = site.writeups | sort: 'date' | reverse %}
-{% assign platforms = "" | split: "" %}
-{% for doc in all_writeups %}
-  {% unless doc.public == false %}
-    {% assign p = doc.platform | default: "Field Notes" %}
-    {% unless platforms contains p %}
-      {% assign platforms = platforms | push: p %}
-    {% endunless %}
-  {% endunless %}
-{% endfor %}
+{% comment %} One notebook per subject. books[i] is the notebook of notes[i]. {% endcomment %}
+{% assign notes = site.writeups | where_exp: "n", "n.public != false" | sort: 'date' | reverse %}
+{% assign books = "" | split: "" %}
+{% for doc in notes %}{% capture book %}{% include notebook.html note=doc %}{% endcapture %}{% assign books = books | push: book %}{% endfor %}
+{% assign notebooks = books | uniq %}
 
 <main class="fn-index" id="main-content">
 
   <header class="fn-index-header">
     <h1 class="fn-index-title">Field Notes</h1>
-    <p class="fn-index-sub">CTF walkthroughs &amp; machine writeups</p>
+    <p class="fn-index-sub">Things I took on, how they went, and what I&rsquo;d do differently</p>
   </header>
 
   <div class="fn-desk">
-    {% for platform in platforms %}
-      {% assign platform_writeups = all_writeups | where: "platform", platform %}
-      {% assign count = platform_writeups.size %}
+    {% for platform in notebooks %}
+      {% assign count = 0 %}{% assign latest = nil %}
+      {% for b in books %}{% if b == platform %}{% if count == 0 %}{% assign latest = notes[forloop.index0] %}{% endif %}{% assign count = count | plus: 1 %}{% endif %}{% endfor %}
 
       <button
         class="fn-notebook"
@@ -50,9 +44,7 @@ layout: default
           <div class="fn-cover-title">{{ platform }}</div>
           <div class="fn-cover-meta">
             {{ count }} {% if count == 1 %}entry{% else %}entries{% endif %}
-            &nbsp;/&nbsp;
-            {% assign latest = platform_writeups | first %}
-            {{ latest.date | date: "%Y" }}
+            {% if latest.date %}&nbsp;/&nbsp; {{ latest.date | date: "%Y" }}{% endif %}
           </div>
           <div class="fn-cover-open-hint">Open →</div>
         </div>
@@ -60,7 +52,7 @@ layout: default
     {% endfor %}
   </div>
 
-  {% if platforms.size == 0 %}
+  {% if notebooks.size == 0 %}
   <p class="fn-empty">No field notes yet — check back soon.</p>
   {% endif %}
 
@@ -109,20 +101,19 @@ layout: default
 <!-- Writeup data for JS -->
 <script type="application/json" id="fn-data">
 [
-  {% for doc in all_writeups %}
-    {% unless doc.public == false %}
+  {% for doc in notes %}
     {
-      "platform": {{ doc.platform | default: "Field Notes" | jsonify }},
+      "platform": {{ books[forloop.index0] | jsonify }},
       "title":    {{ doc.title | jsonify }},
       "url":      {{ doc.url | relative_url | jsonify }},
       "date":     {{ doc.date | date: "%b %d, %Y" | jsonify }},
       "difficulty": {{ doc.difficulty | default: "" | jsonify }},
+      "outcome":  {{ doc.outcome | default: "" | jsonify }},
       "category": {{ doc.category | default: "" | jsonify }},
       "tools":    {{ doc.tools | jsonify }},
       "tags":     {{ doc.tags | jsonify }},
       "summary":  {{ doc.summary | default: "" | jsonify }}
     }{% unless forloop.last %},{% endunless %}
-    {% endunless %}
   {% endfor %}
 ]
 </script>
@@ -308,11 +299,11 @@ layout: default
   box-shadow: inset -1px 0 0 rgba(0,0,0,0.3);
 }
 
-/* per-platform top border accent */
+/* top border accent: some notebooks have their own */
+.fn-cover-face               { border-top: 3px solid var(--fn-other); }
 .fn-cover-face--hackthebox  { border-top: 3px solid var(--fn-htb); }
 .fn-cover-face--tryhackme   { border-top: 3px solid var(--fn-thm); }
 .fn-cover-face--ctf         { border-top: 3px solid var(--fn-ctf); }
-.fn-cover-face--field-notes { border-top: 3px solid var(--fn-other); }
 
 .fn-cover-brand {
   font-family: 'Barlow Condensed', 'Raleway', system-ui, sans-serif;
@@ -487,7 +478,6 @@ layout: default
 /* individual page */
 .fn-page {
   flex-shrink: 0;
-  width: 100%;
   height: 100%;
   display: flex;
   flex-direction: column;
@@ -759,6 +749,11 @@ layout: default
           <span class="fn-entry-label">Difficulty</span>
           <span class="fn-entry-value ${diffClass(entry.difficulty)}">${entry.difficulty}</span>
         </div>` : ''}
+        ${entry.outcome ? `
+        <div class="fn-entry-vital">
+          <span class="fn-entry-label">Outcome</span>
+          <span class="fn-entry-value">${entry.outcome}</span>
+        </div>` : ''}
         ${entry.category ? `
         <div class="fn-entry-vital">
           <span class="fn-entry-label">Category</span>
@@ -773,7 +768,7 @@ layout: default
       ${entry.summary ? `<p class="fn-entry-summary">${entry.summary}</p>` : ''}
       <div class="fn-entry-footer">
         <div class="fn-entry-tools">${tools}</div>
-        <a class="fn-entry-read" href="${entry.url}">Read full writeup →</a>
+        <a class="fn-entry-read" href="${entry.url}">Read the full note →</a>
       </div>
     `;
     return page;

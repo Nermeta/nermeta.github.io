@@ -97,8 +97,9 @@ const ROOT = path.resolve(__dirname, '..');
 // Build a permalink from filename + collection dir
 // ---------------------------------------------------------------------------
 function makeUrl(collectionDir, filename) {
-  const slug    = filename.replace(/\.\w+$/, '').replace(/^\d{4}-\d{2}-\d{2}-/, '');
+  const name    = filename.replace(/\.\w+$/, '');
   const dirName = collectionDir.replace(/^_/, '');
+  const slug    = dirName === 'posts' ? name.replace(/^\d{4}-\d{2}-\d{2}-/, '') : name; // Jekyll keeps the date in a collection's /:name/
   return `/${dirName}/${slug}/`;
 }
 
@@ -210,7 +211,7 @@ for (const { dir, type } of COLLECTIONS) {
     }
 
     if (type === 'writeup') {
-      entry.platform   = meta.platform   || null;
+      entry.platform   = meta.platform   || (skills[meta.skill] || {}).domain || null; // its notebook, as in _includes/notebook.html
       entry.category   = meta.category   || null;
       entry.difficulty = meta.difficulty || null;
       entry.tools      = meta.tools      || [];
