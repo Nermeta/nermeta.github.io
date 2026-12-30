@@ -141,7 +141,7 @@
     "pages": ["*"],
     "excludePages": ["/learning-logs/"],
     "action": { "type": "navigate_to", "params": { "url": "/learning-logs/" } },
-    "home_message": "Here's a peek at the [Garden](/learning-logs/) — everything Wynter is learning, planted as flowers. Every leaf is something learned along the way, and finished skills bloom.",
+    "home_message": "Here's a peek at the [Garden](/learning-logs/) — everything Wynter is learning, planted as flowers. Every leaf is something learned along the way, and finished subjects bloom.",
     "collection": "learning-logs",
     "collection_filter": { "status": "in-progress" },
     "collection_limit": 4,

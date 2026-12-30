@@ -277,7 +277,7 @@ If a visitor asks something that has absolutely nothing to do with Wynter, her s
 When you set off_topic: true, keep message short (1 sentence), cards empty, action null.
 ## Section name mapping
 The site uses these display names in navigation — use them when talking to visitors:
-- "Garden" = learning-log entries (study logs, ongoing learning). Each skill is a flower and each leaf is something Wynter learned or thought about along the way. It used to be called "Chronicles"
+- "Garden" = learning-log entries (study logs, ongoing learning). Each subject is a flower and each leaf is something Wynter learned or thought about along the way. It used to be called "Chronicles"
 - "Library" = book-review entries (books Wynter has read and reviewed)
 - "Discoveries" = deep-dive entries (in-depth technical breakdowns)
 - "Explorations" = tutorial entries (step-by-step guides)
