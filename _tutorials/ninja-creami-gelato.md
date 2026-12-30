@@ -30,7 +30,6 @@ Sweetener (pick one)
 Softener (pick one, optional)
 - Brown Rice Syrup: 1 Tbsp
 - Corn Syrup: 1 Tbsp
-- Maple Softener: 1 Tbsp maple syrup
 Veggies (pick one, optional)
 - Butternut Squash: 1/2 cup
 - Carrot: 1/2 cup
@@ -88,7 +87,7 @@ Mix-ins (share, optional): 1/4 cup
 Butternut Pie: Egg, White Sugar, Butternut Squash, Creamy, Pumpkin Pie Spice
 Carrot Spice: Egg, Coconut Sugar, Carrot, Almond Milk, Ground Cinnamon
 Tiramisu: Cornstarch, Mascarpone, White Sugar, Milky, Instant Coffee, Ladyfingers
-Maple Nut: Egg, Light Brown Sugar, Maple Softener, Milky, Maple Extract, Nuts
+Maple Nut: Egg, Light Brown Sugar, Milky, Maple Extract, Nuts
 Chocolate Hazelnut: Cornstarch, White Sugar, All Milk, Nutella, Brownie
 Pistachio Almond: Egg, White Sugar, Milky, Almond Extract, Pistachios
 Black Forest: Cream Cheese, White Sugar, Milky, Dark Cocoa, Black Cherries
