@@ -4,6 +4,7 @@ date: 2026-12-29
 type: recipe
 layout: recipe
 topic: Cooking
+difficulty: novice
 summary: "Mix and match gelato for the Ninja Creami, with flavor pairings to try"
 public: true
 ---

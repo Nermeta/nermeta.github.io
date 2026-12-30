@@ -89,7 +89,9 @@ layout: default
       {% assign suit = "·" %}
       {% assign suit_class = "suit-unknown" %}
     {% endif %}
+    {% assign level = "" %}
     {% if doc.layout == "recipe" %}
+      {% unless suit == "·" %}{% capture level %}{{ suit }} {{ diff | capitalize }}{% endcapture %}{% endunless %}
       {% capture suit %}<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM17 10h1.5a2.5 2.5 0 0 1 0 6H17M8 6V4M12.5 6V4"/></svg>{% endcapture %}
       {% assign suit_class = "suit-recipe" %}
     {% endif %}
@@ -116,6 +118,7 @@ layout: default
           <p class="card-summary">{{ doc.summary | truncate: 120 }}</p>
         {% endif %}
         <div class="card-meta">
+          {% if level != "" %}<span class="card-level card-level-{{ diff }}">{{ level }}</span>{% endif %}
           {% if doc.estimated_read %}
             <span class="card-read-time">{{ doc.estimated_read }} min</span>
           {% endif %}
@@ -389,6 +392,13 @@ layout: default
   font-size: 0.7rem;
   color: var(--fg-muted);
 }
+
+/* A recipe keeps its pot in the corners, so its level is written out */
+.card-level { font-size: 0.75rem; font-weight: 600; }
+.card-level-novice     { color: var(--novice); }
+.card-level-apprentice { color: #a79cf0; }
+.card-level-journeyman { color: var(--journeyman); }
+.card-level-expert     { color: var(--expert); }
 
 .card-tech {
   display: flex;
