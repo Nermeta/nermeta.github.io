@@ -73,7 +73,7 @@ async function sendMessage(userText) {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      messages: chatHistory,
+      messages: chatHistory.slice(-12), // the worker reads no more than this
       currentPage: window.location.pathname,
       currentDomain: window.__gardenSubject || null
     })
