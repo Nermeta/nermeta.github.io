@@ -70,7 +70,8 @@ layout: default
   <!-- Card deck -->
   {% assign sorted = tutorials | sort: 'date' | reverse %}
   {% if sorted.size > 0 %}
-  <div class="tut-deck" id="tut-deck" aria-label="Guides and recipes">
+  <div class="tut-deck" id="tut-deck" role="group" aria-label="Guides and recipes">
+    <div class="tut-rail"><div class="tut-stage">
     {% for doc in sorted %}
     {% assign diff = doc.difficulty | downcase %}
     {% if diff == "novice" %}
@@ -139,6 +140,12 @@ layout: default
 
     </a>
     {% endfor %}
+    </div></div>
+  </div>
+  <div class="tut-turn" id="tut-turn" hidden>
+    <button type="button" data-turn="-1" aria-label="Previous card">‹</button>
+    <span id="tut-count" aria-live="polite"></span>
+    <button type="button" data-turn="1" aria-label="Next card">›</button>
   </div>
 
   <p class="tut-empty" id="tut-empty" hidden>No guides match that filter — try a different combination.</p>
@@ -278,7 +285,8 @@ layout: default
     border-color 0.28s ease,
     z-index 0s;
 
-  animation: card-deal 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: card-deal 0.42s cubic-bezier(0.22, 1, 0.36, 1) backwards; /* once dealt, a card can lift on hover */
+  z-index: var(--fan-z, auto);
   animation-delay: calc(var(--deal-i, 0) * 90ms);
 }
 
@@ -287,7 +295,7 @@ layout: default
 .tut-card:focus-visible {
   transform:
     translateX(var(--fan-tx, 0px))
-    translateY(calc(var(--fan-ty, 0px) - 48px))
+    translateY(calc(var(--fan-ty, 0px) - 16px))
     rotate(0deg)
     scale(1.04);
   z-index: 20;
@@ -425,11 +433,51 @@ layout: default
   padding: 3rem 0;
 }
 
+/* ─── Stacked: when the fan is wider than the screen ────
+   The deck scrolls sideways past one empty stop per card. The stage stays put, and the
+   script moves the cards on it: the front one slides off and the next is pulled out of the pile. */
+.tut-rail, .tut-stage { display: contents; }
+.tut-deck.stacked {
+  width: var(--screen);
+  margin: 0 calc(50% - var(--screen) / 2);
+  min-height: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+.tut-deck.stacked::-webkit-scrollbar { display: none; }
+.stacked .tut-rail { display: flex; width: calc(var(--n) * 100%); }
+.stacked .tut-stage {
+  position: sticky;
+  left: 0;
+  flex: 0 0 var(--screen);
+  margin-right: calc(-1 * var(--screen));
+  display: grid;
+  justify-content: center;
+  padding: 44px 0 36px;
+  overflow: hidden;
+}
+.stacked .tut-stop { flex: 0 0 var(--screen); scroll-snap-align: start; scroll-snap-stop: always; }
+.stacked .tut-card {
+  position: relative;
+  grid-area: 1 / 1;
+  width: min(290px, calc(var(--screen) - 84px));
+  animation: none;
+  transition: none;
+  will-change: transform;
+}
+.stacked .tut-card:not(.front) { pointer-events: none; }
+.stacked .tut-card:hover { box-shadow: none; }
+.tut-turn { display: flex; align-items: center; justify-content: center; gap: 1rem; margin-bottom: 4rem; color: var(--fg-secondary); }
+.tut-turn[hidden] { display: none; }
+.tut-turn button { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--aqua-border-hi); background: transparent; color: var(--aqua); font-size: 1.4rem; line-height: 1; cursor: pointer; }
+.tut-turn button:disabled { opacity: 0.3; cursor: default; }
+.tut-turn span { min-width: 4rem; text-align: center; font-size: 0.85rem; }
+
 /* ─── Responsive ─────────────────────────────────────── */
 @media (max-width: 540px) {
-  .tut-deck {
-    grid-template-columns: 1fr;
-  }
   .tut-filter-label {
     min-width: unset;
   }
@@ -443,6 +491,11 @@ layout: default
   if (!deck) return;
 
   const allCards = Array.from(deck.querySelectorAll('.tut-card'));
+  const rail  = deck.querySelector('.tut-rail'), stage = deck.querySelector('.tut-stage');
+  const turn  = document.getElementById('tut-turn'), count = document.getElementById('tut-count');
+  const [prev, next] = turn.querySelectorAll('button');
+  const calm  = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let pile = [], front = 0; // the cards in the pile, and which one is in front
   const state    = { difficulty: 'all', topic: 'all', tech: 'all' };
 
   /* ── Fan layout ──────────────────────────────────────── */
@@ -451,12 +504,27 @@ layout: default
   const OVERLAP     = 0.55;  // how much cards overlap (0 = full gap, 1 = fully stacked)
 
   function layoutFan(visible) {
-    if (!visible.length) {
-      deck.style.minHeight = '320px';
+    const n     = visible.length;
+    // The outer cards tilt, so leave them some room too
+    const wide  = CARD_W * (1 - OVERLAP) * (n - 1) + CARD_W + (n > 1 ? 80 : 0);
+    const stack = wide > document.documentElement.clientWidth;
+    const at    = front; // the card you were on, if only the screen changed
+    deck.classList.toggle('stacked', stack);
+    turn.hidden = !stack;
+    pile = stack ? visible : [];
+    stage.querySelectorAll('.tut-card').forEach(card => { card.removeAttribute('style'); card.classList.remove('front'); });
+    rail.querySelectorAll('.tut-stop').forEach(x => x.remove());
+    if (stack || !n) {
+      deck.style.cssText = stack ? `--screen: ${document.documentElement.clientWidth}px; --n: ${n}` : 'min-height: 320px';
+      if (stack) {
+        visible.forEach(() => { const x = document.createElement('div'); x.className = 'tut-stop'; rail.append(x); });
+        deck.scrollLeft = Math.min(at, n - 1) * deck.clientWidth;
+        drawPile();
+      }
       return;
     }
+    deck.style.cssText = '';
 
-    const n     = visible.length;
     const total = SPREAD_DEG * (n - 1);          // total arc
     const step  = n > 1 ? total / (n - 1) : 0;  // deg per card
     const startDeg = -total / 2;
@@ -478,7 +546,7 @@ layout: default
       card.style.setProperty('--fan-rot', `${rot.toFixed(2)}deg`);
       card.style.setProperty('--fan-tx',  `${tx.toFixed(1)}px`);
       card.style.setProperty('--fan-ty',  `${ty.toFixed(1)}px`);
-      card.style.zIndex = i + 1;
+      card.style.setProperty('--fan-z', i + 1);
 
       // Track how tall the fan is
       const bottom = ty + 300 + Math.abs(rot) * 4; // rough card bottom
@@ -492,6 +560,42 @@ layout: default
     // Give the container enough height
     deck.style.minHeight = (maxDown + 60) + 'px';
   }
+
+  /* ── The pile ────────────────────────────────────────── */
+  function drawPile() {
+    if (!pile.length) return;
+    const W = deck.clientWidth, at = Math.max(0, Math.min(pile.length - 1, deck.scrollLeft / W)), w = pile[0].offsetWidth;
+    front = Math.round(at);
+    pile.forEach((card, i) => {
+      const k = i - at; // 0 in front, 1 next in the pile, -1 gone
+      let x, y = 0, turn = 0, size = 1;
+      if (k <= 0) { x = k * (W / 2 + w / 2 + 40); turn = calm ? 0 : k * 12; }
+      else {
+        const d = Math.min(k, 3), pull = calm || k >= 1 ? 0 : Math.sin(k * Math.PI); // out to the side, up, then to the front
+        x = d * 13 + pull * 46; y = d * 5 - pull * 26; turn = d * 2.5 + pull * 5; size = 1 - d * 0.035;
+      }
+      card.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) rotate(${turn.toFixed(2)}deg) scale(${size.toFixed(3)})`;
+      card.style.zIndex = pile.length - i;
+      card.style.visibility = k <= -1 || k >= 4 ? 'hidden' : '';
+      card.classList.toggle('front', i === front);
+      card.tabIndex = i === front ? 0 : -1;
+    });
+    const text = `${front + 1} of ${pile.length}`;
+    if (count.textContent !== text) count.textContent = text;
+    prev.disabled = front === 0; next.disabled = front === pile.length - 1;
+  }
+  let drawing = 0;
+  deck.addEventListener('scroll', () => { if (!drawing) drawing = requestAnimationFrame(() => { drawing = 0; drawPile(); }); }, { passive: true });
+  const go = i => deck.scrollTo({ left: Math.max(0, Math.min(pile.length - 1, i)) * deck.clientWidth, behavior: calm ? 'auto' : 'smooth' });
+  [prev, next].forEach(b => b.addEventListener('click', () => go(front + Number(b.dataset.turn))));
+  // By itself the browser only turns a card dragged past halfway. A short swipe is enough here.
+  let held = 0;
+  deck.addEventListener('touchstart', () => { held = Math.round(deck.scrollLeft / deck.clientWidth); }, { passive: true });
+  deck.addEventListener('touchend', e => {
+    if (!pile.length || e.touches.length) return;
+    const moved = deck.scrollLeft / deck.clientWidth - held;
+    if (Math.abs(moved) > 0.12) requestAnimationFrame(() => go(held + Math.sign(moved)));
+  }, { passive: true });
 
   /* ── Filter + re-fan ─────────────────────────────────── */
   function applyFilters() {
@@ -512,10 +616,11 @@ layout: default
 
     empty.hidden = visible.length > 0;
 
+    front = 0;
+    layoutFan(visible);
+
     // Re-index deal animation
     visible.forEach((card, i) => card.style.setProperty('--deal-i', i));
-
-    layoutFan(visible);
   }
 
   /* ── Chip clicks ─────────────────────────────────────── */
@@ -528,8 +633,15 @@ layout: default
     });
   });
 
-  /* ── Initial layout ──────────────────────────────────── */
+  /* ── Initial layout, and again when the screen turns or resizes ── */
   applyFilters();
+  let width = document.documentElement.clientWidth;
+  window.addEventListener('resize', () => {
+    const now = document.documentElement.clientWidth;
+    if (now === width) return; // a phone's address bar only changes the height
+    width = now;
+    layoutFan(allCards.filter(card => !card.hidden));
+  });
 
   /* ── site:action bridge (chat → filter) ──────────────── */
   // Exposed globally so the site:action listener can call it
