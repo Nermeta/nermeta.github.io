@@ -203,7 +203,7 @@ layout: default
     const leaf = (t, side, size, inner) => put(...at(t), side * (52 + r() * 18), size, inner);
     const low = path('M0 0C-12-14-10-40 0-54C10-40 12-14 0 0Z', '#2c6b50', '');
     const glow = idle ? '' : `<circle cx="${130 + lean}" cy="${top - 38}" r="125" fill="url(#gd-glow${id})"/>`;
-    let g = glow + leaf(.08, -1, .8, low) + leaf(.1, 1, .95, low) + `<path d="M${p[0]}C${p[1]} ${p[2]} ${p[3]}" stroke="${STEM}" stroke-width="6" fill="none" stroke-linecap="round"/>`;
+    let g = glow + leaf(.08, -1, .8, low) + leaf(.1, 1, .95, low) + `<path d="M${130 + lean * 1.3 * 28 / (H * .35)} 428L${p[0]}C${p[1]} ${p[2]} ${p[3]}" stroke="${STEM}" stroke-width="6" fill="none" stroke-linecap="round"/>`;
     if (idle) g += put(130 + lean, top, -28, .55, low) + put(130 + lean, top, 28, .55, low);
     const shown = logs.slice(-24), size = Math.max(.5, 1.02 - shown.length * .035);
     shown.forEach((l, i) => {
@@ -218,11 +218,13 @@ layout: default
   plots.forEach(plant);
 
   /* Rows of flowers, each on its own strip of ground */
-  const W = 1600, wave = x => 40 + 6 * Math.sin(x / 190);
+  // drawn wider than nearly any screen and cropped: stretching it would lower the soil and leave the stems in the air
+  const W = 3200, wave = x => 40 + 6 * Math.sin(x / 190);
   const grass = (R, count, drop) => many(count, () => { const x = R() * W, h = 10 + R() * 26, b = (R() - .5) * 16; return `<path d="M${x.toFixed(1)} ${(wave(x) + drop + 4).toFixed(1)}q${(b * .2).toFixed(1)} ${(-h * .6).toFixed(1)} ${b.toFixed(1)} ${-h.toFixed(1)}q${(2 - b * .2).toFixed(1)} ${(h * .6).toFixed(1)} ${(4 - b).toFixed(1)} ${h.toFixed(1)}z" fill="${R() > .5 ? '#1d4a3a' : '#255c45'}"/>`; });
   const ground = (row, seed) => {
-    const R = random(4242 + seed * 97), hill = `M0 400V40${many(81, i => `L${i * 20} ${wave(i * 20).toFixed(1)}`)}V400Z`;
-    [`<path d="${hill}" fill="#14251f"/>${grass(R, 240, 0)}`, grass(R, 170, 16)].forEach((s, i) => {
+    const R = random(4242 + seed * 97), hill = drop => `<path d="M0 400V${40 + drop}${many(W / 20 + 1, i => `L${i * 20} ${(wave(i * 20) + drop).toFixed(1)}`)}V400Z" fill="#14251f"/>`;
+    // the front strip of soil hides where the stems end
+    [hill(0) + grass(R, 480, 0), hill(10) + grass(R, 340, 16)].forEach((s, i) => {
       const g = document.createElement('div'); g.className = 'gd-ground' + (i ? ' gd-front' : ''); g.setAttribute('aria-hidden', 'true');
       g.innerHTML = `<svg viewBox="0 0 ${W} 226" preserveAspectRatio="xMidYMin slice">${s}</svg>`; row.appendChild(g);
     });
