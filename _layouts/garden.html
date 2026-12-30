@@ -45,7 +45,7 @@ layout: default
 </main>
 
 <style>
-.gd { padding: calc(var(--nav-height) + 2.5rem) 0 4rem; overflow-x: clip; }
+.gd { padding: calc(var(--nav-height) + 2.5rem) 0 0; overflow-x: clip; }
 .gd-head { text-align: center; padding: 0 1.25rem; }
 .gd h1 { font-family: var(--font-display); font-size: 2.5rem; color: #b9e6c9; margin: 0 0 .6rem; }
 .gd-head p, .gd-note { color: #a9a0bd; max-width: 34rem; margin: 0 auto; line-height: 1.6; text-align: center; }
@@ -80,9 +80,12 @@ layout: default
 .gd-ground svg { width: 100%; height: 100%; display: block; }
 .gd-front { z-index: 2; pointer-events: none; }
 
-.gd-log { max-width: 860px; margin: 3rem auto 0; padding: 0 1.25rem; }
+/* below the last flowers it is soil all the way down, footer included */
+.gd-log { background: var(--soil, #14251f); padding: 2rem max(1.25rem, calc(50% - 430px)) 4rem; }
+.site-footer { margin-top: 0; background: var(--soil, #14251f); border-top-color: #2f5043; box-shadow: 0 100vh 0 100vh var(--soil, #14251f); clip-path: inset(0 0 -100vh); }
+.site-footer .footer-copy, .site-footer .footer-links a { color: #a9a0bd; }
 .gd-log h2 { font-size: 1.25rem; margin: 0 0 .5rem; color: var(--fg); }
-.gd-log a { display: grid; grid-template-columns: 7rem 1fr auto; gap: 1.25rem; padding: 1.1rem 0; border-top: 1px solid #2c2740; color: var(--fg); text-decoration: none; }
+.gd-log a { display: grid; grid-template-columns: 7rem 1fr auto; gap: 1.25rem; padding: 1.1rem 0; border-top: 1px solid #2f5043; color: var(--fg); text-decoration: none; }
 .gd-log a:hover b { color: #7fe3ab; }
 .gd-log time { color: #a9a0bd; }
 .gd-log b { font-size: 1.05rem; }
@@ -221,8 +224,12 @@ layout: default
   // drawn wider than nearly any screen and cropped: stretching it would lower the soil and leave the stems in the air
   const W = 3200, wave = x => 40 + 6 * Math.sin(x / 190);
   const grass = (R, count, drop) => many(count, () => { const x = R() * W, h = 10 + R() * 26, b = (R() - .5) * 16; return `<path d="M${x.toFixed(1)} ${(wave(x) + drop + 4).toFixed(1)}q${(b * .2).toFixed(1)} ${(-h * .6).toFixed(1)} ${b.toFixed(1)} ${-h.toFixed(1)}q${(2 - b * .2).toFixed(1)} ${(h * .6).toFixed(1)} ${(4 - b).toFixed(1)} ${h.toFixed(1)}z" fill="${R() > .5 ? '#1d4a3a' : '#255c45'}"/>`; });
+  // each row grows out of its own soil, and the next row stands in front of it, so there is only sky above the first
+  const SOIL = ['#14251f', '#1a3028'];
   const ground = (row, seed) => {
-    const R = random(4242 + seed * 97), hill = drop => `<path d="M0 400V${40 + drop}${many(W / 20 + 1, i => `L${i * 20} ${(wave(i * 20) + drop).toFixed(1)}`)}V400Z" fill="#14251f"/>`;
+    const soil = SOIL[seed % 2]; if (seed) row.style.background = SOIL[(seed + 1) % 2];
+    document.documentElement.style.setProperty('--soil', soil); // the last row's carries on below
+    const R = random(4242 + seed * 97), hill = drop => `<path d="M0 400V${40 + drop}${many(W / 20 + 1, i => `L${i * 20} ${(wave(i * 20) + drop).toFixed(1)}`)}V400Z" fill="${soil}"/>`;
     // the front strip of soil hides where the stems end
     [hill(0) + grass(R, 480, 0), hill(10) + grass(R, 340, 16)].forEach((s, i) => {
       const g = document.createElement('div'); g.className = 'gd-ground' + (i ? ' gd-front' : ''); g.setAttribute('aria-hidden', 'true');
