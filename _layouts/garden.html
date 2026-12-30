@@ -18,7 +18,8 @@ layout: default
   <div class="gd-filter" id="gdFilter" role="group" aria-label="Show one subject" hidden></div>
   <p class="gd-note" id="gdNote" role="status"></p>
 
-  <div class="gd-rows" id="gdRows"><div class="gd-row">
+  <div class="gd-bed">
+  <div class="gd-rows" id="gdRows" role="region" aria-label="Flowers" tabindex="0"><div class="gd-row">
     {% for s in skills %}
     {% assign mine = leaves | where: "parent", s.slug | reverse %}
     <article class="gd-plot" data-slug="{{ s.slug | escape }}" data-date="{{ s.date | date: '%s' }}" data-domain="{{ s.domain | default: 'Other' | escape }}" data-status="{{ s.status | default: 'not-started' | escape }}" data-flower="{{ s.flower | default: '' | escape }}">
@@ -33,6 +34,9 @@ layout: default
     </article>
     {% endfor %}
   </div></div>
+  <button class="gd-arrow gd-back" type="button" aria-label="Scroll flowers left" hidden>‹</button>
+  <button class="gd-arrow gd-on" type="button" aria-label="Scroll flowers right" hidden>›</button>
+  </div>
   {% if skills.size == 0 %}<p class="gd-note">Nothing planted yet.</p>{% endif %}
 
   {% if leaves.size > 0 %}
@@ -57,11 +61,21 @@ layout: default
 .gd-filter button[aria-pressed=true] { background: #1d4a3a; border-color: #4f9c78; color: #fff; }
 .gd-filter i { width: 11px; height: 11px; border-radius: 50%; }
 
-.gd-row { position: relative; display: flex; justify-content: center; align-items: flex-end; gap: 0 clamp(.75rem, 4vw, 4rem); padding: 1.5rem 1rem 2.25rem; background: radial-gradient(60% 70% at 50% 78%, rgba(52,92,120,.34), transparent 72%); }
-.gd-plot { width: 300px; display: flex; flex-direction: column; align-items: center; }
+/* one strip of flowers, which scrolls sideways when they don't all fit */
+.gd-bed { position: relative; }
+.gd-rows { overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; scrollbar-color: #4f9c78 #14251f; overscroll-behavior-x: contain; background: radial-gradient(60% 70% at 50% 78%, rgba(52,92,120,.34), transparent 72%); }
+.gd-rows:focus-visible { outline: 2px solid #7fe3ab; outline-offset: -2px; }
+/* flowers in the top row, labels in the bottom one, so every stem ends at the same height */
+.gd-row { position: relative; display: grid; grid-auto-flow: column; grid-template-rows: auto auto; justify-content: center; gap: 0 .75rem; padding: 1.5rem 4.5rem 2.25rem; width: max-content; min-width: 100%; box-sizing: border-box; }
+.gd-arrow { position: absolute; z-index: 4; top: 45%; width: 44px; height: 44px; border-radius: 50%; border: 1px solid #4f9c78; background: rgba(20,37,31,.92); color: #d9f2e3; font: 400 1.6rem/1 var(--font-body); cursor: pointer; }
+.gd-arrow[hidden] { display: none; }
+.gd-arrow:hover, .gd-arrow:focus-visible { background: #1d4a3a; color: #fff; }
+.gd-back { left: .75rem; } .gd-on { right: .75rem; }
+/* a flower is wider than its label, so neighbours lean into each other */
+.gd-plot { width: 184px; display: grid; grid-row: span 2; grid-template-rows: subgrid; justify-content: center; }
 .gd-plot[hidden] { display: none; }
 /* back to front: ground, plant, front grass, label */
-.gd-plant { position: relative; z-index: 1; width: 100%; }
+.gd-plant { position: relative; z-index: 1; width: 300px; align-self: end; justify-self: center; }
 .gd-plant svg { display: block; width: 100%; height: auto; overflow: visible; pointer-events: none; }
 .gd-plant a { pointer-events: auto; cursor: pointer; outline: none; }
 .gd-plant .leaf { transition: fill .2s; }
@@ -70,19 +84,19 @@ layout: default
 .gd-plot:nth-child(even) .gd-sway { animation-duration: 6.2s; animation-delay: -3s; }
 @keyframes gd-sway { from { transform: rotate(-2.5deg); } to { transform: rotate(2.5deg); } }
 @media (prefers-reduced-motion: reduce) { .gd-sway { animation: none; } }
-.gd-tag { position: relative; z-index: 3; display: block; width: 224px; max-width: 100%; box-sizing: border-box; margin-top: 22px; min-height: 118px; padding: .8rem 1rem .9rem; text-align: center; background: #2b2130; border: 1px solid #6b5140; border-radius: 6px; color: #eadfe8; text-decoration: none; font-size: .88rem; }
+.gd-tag { position: relative; z-index: 3; display: block; width: 184px; justify-self: center; box-sizing: border-box; margin-top: 22px; min-height: 118px; padding: .8rem .75rem .9rem; text-align: center; background: #2b2130; border: 1px solid #6b5140; border-radius: 6px; color: #eadfe8; text-decoration: none; font-size: .88rem; }
 .gd-tag:hover, .gd-tag:focus-visible { border-color: #d8b080; color: #fff; }
 .gd-tag b { display: block; font-size: 1.05rem; margin: .1rem 0 .25rem; line-height: 1.3; overflow-wrap: anywhere; }
 .gd-tag span { color: #b9adc4; }
 .gd-tag .gd-dom { color: var(--bloom, #e3b77f); font-weight: 700; }
 .gd-tag .gd-req { display: block; margin-top: .2rem; }
-.gd-ground { position: absolute; inset: auto 0 0; height: 226px; z-index: 0; }
-.gd-ground svg { width: 100%; height: 100%; display: block; }
+.gd-ground { position: absolute; inset: auto 0 0; height: 226px; z-index: 0; background: linear-gradient(transparent 120px, #14251f 0); }
+.gd-ground svg { width: 100%; height: 226px; display: block; }
 .gd-front { z-index: 2; pointer-events: none; }
 
 /* below the last flowers it is soil all the way down, footer included */
-.gd-log { background: var(--soil, #14251f); padding: 2rem max(1.25rem, calc(50% - 430px)) 4rem; }
-.site-footer { margin-top: 0; background: var(--soil, #14251f); border-top-color: #2f5043; box-shadow: 0 100vh 0 100vh var(--soil, #14251f); clip-path: inset(0 0 -100vh); }
+.gd-log { background: #14251f; padding: 2rem max(1.25rem, calc(50% - 430px)) 4rem; }
+.site-footer { margin-top: 0; background: #14251f; border-top-color: #2f5043; box-shadow: 0 100vh 0 100vh #14251f; clip-path: inset(0 0 -100vh); }
 .site-footer .footer-copy, .site-footer .footer-links a { color: #a9a0bd; }
 .gd-log h2 { font-size: 1.25rem; margin: 0 0 .5rem; color: var(--fg); }
 .gd-log a { display: grid; grid-template-columns: 7rem 1fr auto; gap: 1.25rem; padding: 1.1rem 0; border-top: 1px solid #2f5043; color: var(--fg); text-decoration: none; }
@@ -93,11 +107,11 @@ layout: default
 .gd-log em { font-style: normal; color: #e3b77f; font-size: .88rem; }
 @media (max-width: 640px) {
   .gd h1 { font-size: 2rem; }
-  .gd-row { gap: 0 .75rem; padding: 1rem .75rem 1.5rem; }
-  .gd-plot { width: calc(50% - .4rem); }
-  .gd-tag { width: 100%; min-height: 148px; padding: .7rem .6rem; }
+  .gd-row { gap: 0 .5rem; padding: 1rem 1.75rem 1.5rem; }
+  .gd-plot, .gd-tag { width: 136px; }
+  .gd-plant { width: 190px; }
+  .gd-tag { min-height: 148px; padding: .7rem .6rem; }
   .gd-tag b { font-size: .98rem; }
-  .gd-ground { height: 240px; }
   .gd-log a { grid-template-columns: 1fr auto; gap: .3rem 1rem; }
   .gd-what { grid-column: 1 / -1; grid-row: 2; }
 }
@@ -220,36 +234,41 @@ layout: default
   }
   plots.forEach(plant);
 
-  /* Rows of flowers, each on its own strip of ground */
-  // drawn wider than nearly any screen and cropped: stretching it would lower the soil and leave the stems in the air
-  const W = 3200, wave = x => 40 + 6 * Math.sin(x / 190);
+  /* The strip of ground they grow in */
+  // drawn wider than the strip and cropped: stretching it would lower the soil and leave the stems in the air
+  const W = Math.ceil(Math.max(3200, plots.length * 400) / 20) * 20, wave = x => 40 + 6 * Math.sin(x / 190);
   const grass = (R, count, drop) => many(count, () => { const x = R() * W, h = 10 + R() * 26, b = (R() - .5) * 16; return `<path d="M${x.toFixed(1)} ${(wave(x) + drop + 4).toFixed(1)}q${(b * .2).toFixed(1)} ${(-h * .6).toFixed(1)} ${b.toFixed(1)} ${-h.toFixed(1)}q${(2 - b * .2).toFixed(1)} ${(h * .6).toFixed(1)} ${(4 - b).toFixed(1)} ${h.toFixed(1)}z" fill="${R() > .5 ? '#1d4a3a' : '#255c45'}"/>`; });
-  // each row grows out of its own soil, and the next row stands in front of it, so there is only sky above the first
-  const SOIL = ['#14251f', '#1a3028'];
-  const ground = (row, seed) => {
-    const soil = SOIL[seed % 2]; if (seed) row.style.background = SOIL[(seed + 1) % 2];
-    document.documentElement.style.setProperty('--soil', soil); // the last row's carries on below
-    const R = random(4242 + seed * 97), hill = drop => `<path d="M0 400V${40 + drop}${many(W / 20 + 1, i => `L${i * 20} ${(wave(i * 20) + drop).toFixed(1)}`)}V400Z" fill="${soil}"/>`;
+  const ground = row => {
+    const R = random(4242), hill = drop => `<path d="M0 400V${40 + drop}${many(W / 20 + 1, i => `L${i * 20} ${(wave(i * 20) + drop).toFixed(1)}`)}V400Z" fill="#14251f"/>`;
     // the front strip of soil hides where the stems end
-    [hill(0) + grass(R, 480, 0), hill(10) + grass(R, 340, 16)].forEach((s, i) => {
+    [hill(0) + grass(R, W * .15, 0), hill(10) + grass(R, W * .106, 16)].forEach((s, i) => {
       const g = document.createElement('div'); g.className = 'gd-ground' + (i ? ' gd-front' : ''); g.setAttribute('aria-hidden', 'true');
       g.innerHTML = `<svg viewBox="0 0 ${W} 226" preserveAspectRatio="xMidYMin slice">${s}</svg>`; row.appendChild(g);
     });
   };
   const want = { domain: '', status: '' };
   const seen = () => plots.filter(({ dataset: d }) => (!want.domain || d.domain === want.domain) && (!want.status || d.status === want.status));
-  const perRow = () => innerWidth >= 1400 ? 4 : innerWidth >= 960 ? 3 : 2;
-  let across = 0;
+  const row = rowsEl.firstElementChild, arrows = [...document.querySelectorAll('.gd-arrow')];
+  ground(row);
+  // the soil's edge stays level with the stems, however tall the labels are
+  new ResizeObserver(() => {
+    const foot = seen()[0]?.querySelector('.gd-plant').getBoundingClientRect().bottom;
+    if (foot) row.querySelectorAll('.gd-ground').forEach(g => { g.style.height = row.getBoundingClientRect().bottom - foot + 50 + 'px'; });
+    showArrows();
+  }).observe(row);
   function layOut() {
-    across = perRow();
-    const list = seen(), rows = [];
-    for (let i = 0; i < list.length; i += across) {
-      const row = document.createElement('div'); row.className = 'gd-row';
-      row.append(...list.slice(i, i + across)); ground(row, rows.length); rows.push(row);
-    }
-    rowsEl.replaceChildren(...rows);
+    const list = seen();
+    plots.forEach(p => { p.hidden = !list.includes(p); });
+    rowsEl.scrollTo({ left: 0, behavior: 'instant' });
+    showArrows();
   }
-  addEventListener('resize', () => { if (perRow() !== across) layOut(); });
+  function showArrows() {
+    const left = rowsEl.scrollLeft, more = rowsEl.scrollWidth - rowsEl.clientWidth - left;
+    arrows[0].hidden = left < 5; arrows[1].hidden = more < 5;
+  }
+  arrows.forEach((b, i) => b.addEventListener('click', () => rowsEl.scrollBy({ left: (i ? 1 : -1) * rowsEl.clientWidth * .75, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })));
+  rowsEl.addEventListener('scroll', showArrows, { passive: true });
+  addEventListener('resize', showArrows);
 
   /* Show one subject, or what the chat asks for */
   const bar = document.getElementById('gdFilter'), note = document.getElementById('gdNote'), subjects = Object.keys(colours).sort();
