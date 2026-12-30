@@ -182,7 +182,7 @@ async function buildSystemPrompt(env) {
           if (e.tech_stack?.length) parts.push(`  Tech: ${e.tech_stack.join(', ')}`);
         }
         if (e.type === 'learning-log') {
-          if (e.domain)  parts.push(`  Domain: ${e.domain}${e.status ? `, status: ${e.status}` : ' (study session notes)'}`);
+          if (e.domain)  parts.push(`  Domain: ${e.domain}${e.status ? `, status: ${e.status}` : ' (a leaf: something learned along the way)'}`);
         }
         return parts.join('\n');
       });
@@ -276,7 +276,7 @@ If a visitor asks something that has absolutely nothing to do with Wynter, her s
 When you set off_topic: true, keep message short (1 sentence), cards empty, action null.
 ## Section name mapping
 The site uses these display names in navigation — use them when talking to visitors:
-- "Garden" = learning-log entries (study logs, ongoing learning). Each skill is a flower and each study session is a leaf. It used to be called "Chronicles"
+- "Garden" = learning-log entries (study logs, ongoing learning). Each skill is a flower and each leaf is something Wynter learned or thought about along the way. It used to be called "Chronicles"
 - "Library" = book-review entries (books Wynter has read and reviewed)
 - "Discoveries" = deep-dive entries (in-depth technical breakdowns)
 - "Explorations" = tutorial entries (step-by-step guides)

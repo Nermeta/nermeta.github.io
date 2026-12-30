@@ -680,7 +680,8 @@ body {
 
         {% assign certs = site.certifications | where_exp: "item", "item.category != 'education'" | sort: "date" | reverse %}
         {% for cert in certs %}
-        <div class="shadowbox" data-topic="{{ cert.topic }}" data-status="{{ cert.status }}" data-id="{{ cert.slug }}" data-title="{{ cert.title }}" data-date="{{ cert.date | date: '%b %Y' }}" data-issuer="{{ cert.issuer }}" data-description="{{ cert.description }}" data-skills="{{ cert.skills | join: '|' }}" data-cert-url="{{ cert.cert_url }}" data-status-label="{% if cert.status == 'earned' %}{{ cert.date | date: '%b %Y' }}{% else %}In Progress{% endif %}" role="button" tabindex="0" aria-label="View details for {{ cert.title }}">
+        {% assign its_skill = nil %}{% if cert.skill %}{% assign its_skill = site.learning-logs | where: "slug", cert.skill | where_exp: "l", "l.public != false" | first %}{% endif %}
+        <div class="shadowbox" {% if its_skill %}data-garden="{{ its_skill.title | escape }}" data-garden-url="{{ its_skill.url | relative_url }}" {% endif %}data-topic="{{ cert.topic }}" data-status="{{ cert.status }}" data-id="{{ cert.slug }}" data-title="{{ cert.title }}" data-date="{{ cert.date | date: '%b %Y' }}" data-issuer="{{ cert.issuer }}" data-description="{{ cert.description }}" data-skills="{{ cert.skills | join: '|' }}" data-cert-url="{{ cert.cert_url }}" data-status-label="{% if cert.status == 'earned' %}{{ cert.date | date: '%b %Y' }}{% else %}In Progress{% endif %}" role="button" tabindex="0" aria-label="View details for {{ cert.title }}">
           <div class="shadowbox-recess">
             <div class="badge-spotlight"></div>
             <div class="badge-stand">
@@ -725,6 +726,7 @@ body {
     </div>
     <div class="modal-divider"></div>
     <p class="modal-description" id="modalDescription"></p>
+    <p class="skill-link" id="modalGarden" hidden>Part of <a></a> in the Garden</p>
     <div class="modal-skills" id="modalSkills"></div>
     <a class="modal-verify-btn" id="modalVerifyBtn" href="#" target="_blank" rel="noopener noreferrer">
       <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5">
@@ -852,6 +854,11 @@ body {
     document.getElementById('modalIssuer').textContent = d.issuer || '';
     document.getElementById('modalDate').textContent = d.statusLabel || '';
     document.getElementById('modalDescription').textContent = d.description || '';
+    // the Garden skill it belongs to
+    const garden = document.getElementById('modalGarden');
+    garden.hidden = !d.garden;
+    garden.querySelector('a').textContent = d.garden || '';
+    garden.querySelector('a').href = d.gardenUrl || '#';
     // skills
     const skillsEl = document.getElementById('modalSkills');
     skillsEl.innerHTML = '';

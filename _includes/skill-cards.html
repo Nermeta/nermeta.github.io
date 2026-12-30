@@ -1,0 +1,33 @@
+{% comment %}
+  A list of cards on a skill's page. Takes title and items (entries of any collection); newest first is up to the caller.
+  Leaves show their date. Other entries show which section they live in, and emblems their status.
+{% endcomment %}
+{% if include.items.size > 0 %}
+<section class="ll-sessions-section" aria-label="{{ include.title }}">
+  <h2 class="ll-sessions-heading">
+    <span class="ll-sessions-heading-text">{{ include.title }}</span>
+    <span class="ll-sessions-count">{{ include.items.size }}</span>
+  </h2>
+  <ul class="ll-sessions-list">
+    {% for item in include.items %}
+    {% assign link = item.url %}{% assign note = "" %}
+    {% case item.collection %}
+      {% when "learning-logs" %}{% assign note = item.date | date: "%b %d, %Y" %}
+      {% when "tutorials" %}{% if item.layout == "recipe" %}{% assign note = "Recipe" %}{% else %}{% assign note = "Exploration" %}{% endif %}
+      {% when "deep-dives" %}{% assign note = "Discovery" %}
+      {% when "writeups" %}{% assign note = "Field Note" %}
+      {% when "book-reviews" %}{% if item.author %}{% assign note = "by " | append: item.author %}{% endif %}
+      {% when "certifications" %}{% assign link = "/certifications/" %}{% if item.status == "earned" %}{% assign note = item.date | date: "%b %Y" | prepend: "Earned " %}{% else %}{% assign note = "In progress" %}{% endif %}
+    {% endcase %}
+    {% assign about = item.summary | default: item.description %}
+    <li class="ll-session-card">
+      <a class="ll-session-card-link" href="{{ link | relative_url }}">
+        <div class="ll-session-card-top"><span class="ll-session-card-title">{{ item.title }}</span></div>
+        {% if about %}<p class="ll-session-card-summary">{{ about }}</p>{% endif %}
+        {% if note != "" %}<span class="ll-session-card-date">{{ note }}</span>{% endif %}
+      </a>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}

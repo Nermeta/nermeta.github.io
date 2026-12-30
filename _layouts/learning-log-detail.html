@@ -7,14 +7,15 @@ layout: default
   ========================
   Used for all learning-log entries.
 
-  Skill entries  → have `topic`  — show full log body + child session list below
-  Session entries → have `parent` — show session body + back-link to parent skill
+  Skill entries → have no `parent` — show the body, then everything that belongs to the skill
+  Leaves        → have `parent`    — show the body and a link back to the skill
+  (Class names still say "session", which is what leaves used to be called.)
 {% endcomment %}
 
 {% assign page_slug = page.slug | default: page.path | split: "/" | last | replace: ".md", "" %}
 
 {% if page.parent %}
-  {% comment %} ── Session entry view ────────────────────────────── {% endcomment %}
+  {% comment %} ── Leaf view ────────────────────────────── {% endcomment %}
   {% assign parent_log = site.learning-logs | where: "slug", page.parent | first %}
   {% unless parent_log %}
     {% assign parent_log = site.learning-logs | where_exp: "item", "item.path contains page.parent" | first %}
@@ -44,7 +45,7 @@ layout: default
           {% if page.date %}
             <time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%B %d, %Y" }}</time>
           {% endif %}
-          {% comment %} A session has its skill's tags, plus any of its own {% endcomment %}
+          {% comment %} A leaf has its skill's tags, plus any of its own {% endcomment %}
           {% assign no_tags = "" | split: "" %}
           {% assign own_tags = page.tags | default: no_tags %}
           {% assign skill_tags = parent_log.tags | default: no_tags %}
@@ -65,7 +66,7 @@ layout: default
 {% else %}
   {% comment %} ── Skill entry view ──────────────────────────────── {% endcomment %}
 
-  {% assign child_sessions = site.learning-logs | where: "parent", page_slug | sort: "date" %}
+  {% assign child_leaves = site.learning-logs | where: "parent", page_slug | sort: "date" %}
 
   <main class="page-content ll-skill-page" id="main-content">
 
@@ -107,54 +108,20 @@ layout: default
 
     </article>
 
-    {% assign recipes = site.tutorials | where: "skill", page_slug | where_exp: "r", "r.public != false" | sort: "title" %}
-    {% if recipes.size > 0 %}
-    <section class="ll-sessions-section" aria-label="Recipes">
-      <h2 class="ll-sessions-heading">
-        <span class="ll-sessions-heading-text">Recipes</span>
-        <span class="ll-sessions-count">{{ recipes.size }}</span>
-      </h2>
-      <ul class="ll-sessions-list">
-        {% for recipe in recipes %}
-        <li class="ll-session-card">
-          <a class="ll-session-card-link" href="{{ recipe.url | relative_url }}">
-            <div class="ll-session-card-top"><span class="ll-session-card-title">{{ recipe.title }}</span></div>
-            {% if recipe.summary %}<p class="ll-session-card-summary">{{ recipe.summary }}</p>{% endif %}
-          </a>
-        </li>
-        {% endfor %}
-      </ul>
-    </section>
-    {% endif %}
+    {% comment %} Everything that belongs to this skill. Sections with nothing in them stay hidden. {% endcomment %}
+    {% assign leaves = child_leaves | reverse %}
+    {% include skill-cards.html title="Leaves" items=leaves %}
 
-    {% if child_sessions.size > 0 %}
-    <section class="ll-sessions-section" aria-label="Session logs">
-      <h2 class="ll-sessions-heading">
-        <span class="ll-sessions-heading-text">Session Logs</span>
-        <span class="ll-sessions-count">{{ child_sessions.size }}</span>
-      </h2>
-      <ol class="ll-sessions-list" reversed>
-        {% assign sessions_desc = child_sessions | reverse %}
-        {% for session in sessions_desc %}
-        <li class="ll-session-card">
-          <a class="ll-session-card-link" href="{{ session.url | relative_url }}">
-            <div class="ll-session-card-top">
-              <span class="ll-session-card-title">{{ session.title }}</span>
-            </div>
-            {% if session.summary %}
-              <p class="ll-session-card-summary">{{ session.summary }}</p>
-            {% endif %}
-            {% if session.date %}
-              <time class="ll-session-card-date" datetime="{{ session.date | date_to_xmlschema }}">
-                {{ session.date | date: "%b %d, %Y" }}
-              </time>
-            {% endif %}
-          </a>
-        </li>
-        {% endfor %}
-      </ol>
-    </section>
-    {% endif %}
+    {% assign made = site.tutorials | concat: site.deep-dives | concat: site.writeups | where: "skill", page_slug | where_exp: "x", "x.public != false" | sort: "title" %}
+    {% include skill-cards.html title="Guides and deep dives" items=made %}
+
+    {% assign books = site.book-reviews | where: "skill", page_slug | where_exp: "x", "x.public != false" | sort: "title" %}
+    {% include skill-cards.html title="Books" items=books %}
+
+    {% assign emblems = site.certifications | where: "skill", page_slug | where_exp: "x", "x.public != false" | sort: "title" %}
+    {% include skill-cards.html title="Emblems" items=emblems %}
+
+    {% include recent-practice.html skill=page_slug %}
 
   </main>
 
@@ -352,7 +319,16 @@ layout: default
   color: var(--fg-muted);
 }
 
+/* ── Recent practice ─────────────────────────────────────────── */
+.ll-skill-page .ll-sessions-section { margin-bottom: 2.5rem; }
+.ll-practice { list-style: none; margin: 0; padding: 0; }
+.ll-practice li { display: grid; grid-template-columns: 7.5rem 1fr; gap: 0.25rem 1rem; padding: 0.7rem 0; border-top: 1px solid var(--border); font-size: var(--text-sm); line-height: 1.6; }
+.ll-practice time { color: var(--fg-muted); }
+.ll-practice i { display: block; color: var(--fg-secondary); }
+.ll-older summary { padding: 0.7rem 0; border-top: 1px solid var(--border); font-size: var(--text-sm); color: var(--aqua); cursor: pointer; }
+
 @media (max-width: 640px) {
+  .ll-practice li { grid-template-columns: 1fr; }
   .ll-skill-page, .ll-session-page {
     padding-left: 1rem;
     padding-right: 1rem;
