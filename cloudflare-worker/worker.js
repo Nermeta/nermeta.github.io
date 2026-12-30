@@ -140,6 +140,21 @@ const ALLOWED_ORIGINS = [
   'http://127.0.0.1:4000',
 ];
 
+// What one request may cost. Older messages are left out and long ones cut short, so a long chat still works.
+const MAX_BODY     = 60_000; // characters
+const MAX_MESSAGES = 12;
+const MAX_LENGTH   = 2_000;  // characters per message
+
+/** Only what visitors and the chat said: nobody else gets to write system instructions. */
+function trimMessages(messages) {
+  const kept = messages
+    .filter(m => m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string' && m.content.trim())
+    .slice(-MAX_MESSAGES)
+    .map(m => ({ role: m.role, content: m.content.slice(0, MAX_LENGTH) }));
+  while (kept.length && kept[0].role !== 'user') kept.shift();
+  return kept;
+}
+
 function corsHeaders(origin) {
   const allowed = ALLOWED_ORIGINS.includes(origin) ? origin : ALLOWED_ORIGINS[0];
   return {
@@ -317,6 +332,11 @@ export default {
       });
     }
 
+    // Only this site's own pages (a script can fake this, so the limits below still matter)
+    if (!ALLOWED_ORIGINS.includes(request.headers.get('Origin'))) {
+      return new Response(JSON.stringify({ error: 'Not allowed' }), { status: 403, headers: { 'Content-Type': 'application/json' } });
+    }
+
     // Rate limiting
     const clientIP = request.headers.get('CF-Connecting-IP') || '0.0.0.0';
     if (!checkRateLimit(clientIP)) {
@@ -336,7 +356,9 @@ export default {
     // Parse request body
     let body;
     try {
-      body = await request.json();
+      const text = await request.text();
+      if (text.length > MAX_BODY) throw new Error('too long');
+      body = JSON.parse(text) || {};
     } catch {
       return new Response(JSON.stringify({ error: 'Invalid JSON' }), {
         status: 400,
@@ -344,8 +366,9 @@ export default {
       });
     }
 
-    const { messages, currentPage, currentDomain } = body;
-    if (!Array.isArray(messages) || messages.length === 0) {
+    const messages = Array.isArray(body.messages) ? trimMessages(body.messages) : [];
+    const currentPage = String(body.currentPage || '').slice(0, 200), currentDomain = String(body.currentDomain || '').slice(0, 100);
+    if (messages.length === 0) {
       return new Response(JSON.stringify({ error: 'messages array required' }), {
         status: 400,
         headers: { 'Content-Type': 'application/json', ...corsHeaders(allowedOrigin) },
