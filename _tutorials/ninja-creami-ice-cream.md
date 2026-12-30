@@ -4,6 +4,7 @@ date: 2026-12-29
 type: recipe
 layout: recipe
 topic: Cooking
+difficulty: novice
 summary: "A bunch of ways to make Ice Cream in the Ninja Creami, with a lot of different flavor combinations"
 public: true
 ---

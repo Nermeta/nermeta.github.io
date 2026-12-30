@@ -11,6 +11,9 @@ layout: default
     <a class="rc-back" href="{{ '/tutorials/' | relative_url }}">← Explorations</a>
     <h1>{{ page.title }}</h1>
     {% if page.summary %}<p class="rc-sum">{{ page.summary }}</p>{% endif %}
+    {% assign level = page.difficulty | downcase %}
+    {% case level %}{% when "novice" %}{% assign suit = "♦" %}{% when "apprentice" %}{% assign suit = "♣" %}{% when "journeyman" %}{% assign suit = "♠" %}{% when "expert" %}{% assign suit = "♥" %}{% endcase %}
+    {% if suit %}<p class="rc-level rc-level-{{ level }}"><span aria-hidden="true">{{ suit }}</span> {{ level | capitalize }}</p>{% endif %}
     {% if page.skill %}{% assign skill = site.learning-logs | where: "slug", page.skill | first %}{% endif %}
     {% if skill %}<p class="rc-skill">Part of <a href="{{ skill.url | relative_url }}">{{ skill.title }}</a> in the Garden</p>{% endif %}
   </header>
