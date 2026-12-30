@@ -425,11 +425,26 @@ layout: default
   padding: 3rem 0;
 }
 
+/* ─── Stacked: when the fan is wider than the screen ──── */
+.tut-deck.stacked {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  gap: 1rem;
+  min-height: 0;
+}
+.tut-deck.stacked .tut-card {
+  position: relative;
+  width: auto;
+  min-height: 0;
+  --fan-tx: 0px;
+  --fan-ty: 0px;
+  --fan-rot: 0deg;
+}
+.tut-deck.stacked .tut-card:hover,
+.tut-deck.stacked .tut-card:focus-visible { transform: translateY(-4px); }
+
 /* ─── Responsive ─────────────────────────────────────── */
 @media (max-width: 540px) {
-  .tut-deck {
-    grid-template-columns: 1fr;
-  }
   .tut-filter-label {
     min-width: unset;
   }
@@ -451,12 +466,18 @@ layout: default
   const OVERLAP     = 0.55;  // how much cards overlap (0 = full gap, 1 = fully stacked)
 
   function layoutFan(visible) {
-    if (!visible.length) {
-      deck.style.minHeight = '320px';
+    const n     = visible.length;
+    // The outer cards tilt, so leave them some room too
+    const wide  = CARD_W * (1 - OVERLAP) * (n - 1) + CARD_W + (n > 1 ? 80 : 0);
+    const stack = wide > document.documentElement.clientWidth;
+    deck.classList.toggle('stacked', stack);
+    if (stack || !n) {
+      allCards.forEach(card => ['--fan-rot', '--fan-tx', '--fan-ty', 'z-index'].forEach(k => card.style.removeProperty(k)));
+      deck.style.display = deck.style.justifyContent = '';
+      deck.style.minHeight = n ? '' : '320px';
       return;
     }
 
-    const n     = visible.length;
     const total = SPREAD_DEG * (n - 1);          // total arc
     const step  = n > 1 ? total / (n - 1) : 0;  // deg per card
     const startDeg = -total / 2;
@@ -528,8 +549,15 @@ layout: default
     });
   });
 
-  /* ── Initial layout ──────────────────────────────────── */
+  /* ── Initial layout, and again when the screen turns or resizes ── */
   applyFilters();
+  let width = document.documentElement.clientWidth;
+  window.addEventListener('resize', () => {
+    const now = document.documentElement.clientWidth;
+    if (now === width) return; // a phone's address bar only changes the height
+    width = now;
+    layoutFan(allCards.filter(card => !card.hidden));
+  });
 
   /* ── site:action bridge (chat → filter) ──────────────── */
   // Exposed globally so the site:action listener can call it
