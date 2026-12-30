@@ -139,7 +139,7 @@
   const every = [], tie = (n, up) => {
     every.push(n); const c = Amounts.clauses(n.text), refs = c.when.map(w => ({ not: w.not, ...refOf(w.name) }));
     if (refs.length && refs.every(w => w.row)) { n.text = c.text; n.when = refs; if (!n.in.length) n.up = up; } // otherwise it is just words, like "serve (with cream)"
-    for (const x of n.in) tie(x, n.when ? n : up);
+    for (const x of n.in) tie(x, n.when ? n : null); // only its own step: one further out can be skipped and this still happens
   };
   plan.forEach(n => tie(n));
   let stepNo = 0; const order = n => { if (!n.in.length) return; n.in.forEach(order); n.src = { no: ++stepNo, holds: n.in.map(c => low(c.text)), many: n.in.length > 1, cond: !!n.when }; }; plan.forEach(order);
