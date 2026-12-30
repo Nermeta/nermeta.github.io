@@ -6,6 +6,7 @@ topic: Ancient Languages
 subject: Biblical Hebrew
 domain: Languages
 status: in-progress
+rhythm: [Anki, Read Textbook, Workbook, Watched Video, Writing]
 tags: [Ancient Languages, Religion, History]
 audience: [general]
 summary: "A start in the Languages of the Ancient World"

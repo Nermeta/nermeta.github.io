@@ -6,6 +6,7 @@ topic: A Deep Dive into the Fundementals
 subject: Arithmetic
 domain: Math
 status: in-progress
+rhythm: [Anki, Read Textbook, Practice Problems, Watched Video]
 tags: [Number Sense, Mental Math, Estimation, Computational Fluency, Problem Solving, Pattern Recognition, Logical Reasoning, Abstraction]
 audience: [general]
 summary: "In order to have a good understanding of the advanced Math you need to make sure your foundation is solid. So lets make sure the foundations are rock solid before we get to the advanced stuff."
