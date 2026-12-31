@@ -152,6 +152,7 @@ Lemon Blueberry: Cream Cheese, White Sugar, Half and Half, Lemon Zest, Blueberri
             - {Pumpkin}
             - {Butternut Squash}
             - {Carrot}
+            - {Spinach}
           - {Veggies}
           - Steep
             - {Tea}
