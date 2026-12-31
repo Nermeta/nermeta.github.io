@@ -80,7 +80,6 @@ button.rc-opt:hover { border-color: var(--lit); }
 .rc-print { display: none; }
 /* one row at a time, next to a menu of them all */
 .rc-builder { display: grid; grid-template-columns: 15rem minmax(0, 1fr); border: 1px solid var(--line); border-radius: 12px; background: #120f19; scroll-margin-top: calc(var(--nav-height) + .5rem); }
-.rc-down { display: none; }
 .rc-menu { position: relative; display: flex; flex-direction: column; gap: 2px; padding: .5rem; border-right: 1px solid var(--line); }
 .rc-menu button { display: flex; flex-direction: column; justify-content: center; min-height: 52px; padding: .4rem .75rem; border: 0; border-radius: 8px; background: none; text-align: left; line-height: 1.35; }
 .rc-menu span { font-size: .88rem; color: #b3a8c6; } .rc-menu .has span { color: var(--lit); }
@@ -112,14 +111,19 @@ button.rc-opt:hover { border-color: var(--lit); }
   .rc-amt button, .rc-amt input, .rc-amt select { height: 2.75rem; }
   .rc-adjust .rc-amt, .rc-amt.each { grid-template-columns: 2.6rem minmax(0, 1fr) 2.6rem; }
   .rc-mine { padding: 1.25rem; margin-inline: -1.25rem; border-radius: 0; }
-  .rc-mine .rc-down, .rc-body .rc-down { display: block; list-style: none; margin: 0; padding: 0; } .rc-down + .rc-scroll { display: none; }
-  .rc-down > li { padding: .8rem 0; border-top: 1px solid var(--line); } .rc-down b { color: var(--lit); font-size: 1.05rem; }
-  .rc-down ul { margin: .3rem 0 0; padding-left: 1.2rem; } .rc-down .from { color: #b3a8c6; } .rc-down .blank { color: #ffd27a; }
   .rc-acts button { flex: 1 1 100%; }
-  .rc-steps { font-size: .9rem; min-width: 480px; }
+  /* the chart fits a phone by turning its steps on their side, read from the bottom up */
+  .rc-scroll { margin-inline: -.75rem; width: auto; max-width: none; }
+  .rc-scroll .rc-steps { min-width: 0; font-size: .9rem; border-spacing: 3px; margin: 0; width: 100%; }
+  .rc-scroll .rc-steps tr td { padding: .5rem .55rem; vertical-align: middle; } .rc-scroll .rc-steps .ing { width: auto; min-width: 7rem; }
+  .rc-scroll .rc-steps tr .do { width: 1px; padding: .5rem .4rem; }
+  .rc-scroll .do span { display: inline-block; vertical-align: middle; writing-mode: vertical-rl; transform: rotate(180deg); max-height: max(8rem, calc(var(--rows) * 2.4rem)); line-height: 1.25; }
   .rc-label { flex-direction: row; justify-content: space-between; align-items: baseline; padding: .55rem .75rem; }
   .rc-opts > *, .rc-opts.two > * { grid-column: span 3; }
   .rc-opts > .rc-own { grid-column: 1 / -1; }
+}
+@media (max-width: 360px) {
+  .rc-scroll .rc-steps { font-size: .82rem; border-spacing: 2px; } .rc-scroll .rc-steps .ing { min-width: 5rem; padding: .4rem; } .rc-scroll .rc-steps tr .do { padding: .4rem .2rem; }
 }
 @media print {
   @page { margin: 11mm; }
