@@ -275,7 +275,7 @@ layout: default
 
   /* Fan position set by JS via --fan-tx/ty/rot */
   transform:
-    translateX(var(--fan-tx, 0px))
+    translateX(calc(var(--fan-tx, 0px) + var(--aside, 0px)))
     translateY(var(--fan-ty, 0px))
     rotate(var(--fan-rot, 0deg));
 
@@ -294,7 +294,7 @@ layout: default
 .tut-card:hover,
 .tut-card:focus-visible {
   transform:
-    translateX(var(--fan-tx, 0px))
+    translateX(calc(var(--fan-tx, 0px) + var(--aside, 0px)))
     translateY(calc(var(--fan-ty, 0px) - 16px))
     rotate(0deg)
     scale(1.04);
@@ -305,6 +305,10 @@ layout: default
     0 0 0 1px var(--card-accent, var(--aqua-border-hi));
   text-decoration: none;
 }
+
+/* The cards after a lifted one slide clear of it, so the next card is never hidden */
+.tut-card:hover ~ .tut-card,
+.tut-card:focus-visible ~ .tut-card { --aside: var(--slide, 0px); }
 
 /* Suit-specific accent */
 .suit-novice     { --card-accent: var(--novice); }
@@ -501,13 +505,21 @@ layout: default
   /* ── Fan layout ──────────────────────────────────────── */
   const CARD_W      = 240;   // matches CSS width
   const SPREAD_DEG  = 6;     // degrees between cards
-  const OVERLAP     = 0.55;  // how much cards overlap (0 = full gap, 1 = fully stacked)
+  const MAX_ARC     = 18;    // degrees from the first card to the last, however many there are
+  const GAP         = 20;    // between cards, when there is room for all of them side by side
+  const MIN_STEP    = 108;   // the least of a card that shows from under the next one; less than this makes a pile
 
   function layoutFan(visible) {
     const n     = visible.length;
     // The outer cards tilt, so leave them some room too
-    const wide  = CARD_W * (1 - OVERLAP) * (n - 1) + CARD_W + (n > 1 ? 80 : 0);
-    const stack = wide > document.documentElement.clientWidth;
+    const total = Math.min(MAX_ARC, SPREAD_DEG * (n - 1)); // total arc
+    const tilt  = 330 * Math.sin(total / 2 * Math.PI / 180) + 12; // how far the top of an outer card leans out
+    const room  = document.documentElement.clientWidth - 2 * tilt;
+    // Side by side if they fit. If not they overlap, with room for the cards after the lifted one to slide clear of it
+    let horizStep = CARD_W + GAP;
+    if (n > 1 && horizStep * (n - 1) + CARD_W > room) horizStep = n > 2 ? Math.min(CARD_W, (room - 2 * CARD_W) / (n - 2)) : 0;
+    const slide = Math.max(0, CARD_W - 10 - horizStep); // just touching, so the pointer never falls between two cards
+    const stack = horizStep < MIN_STEP || CARD_W > room;
     const at    = front; // the card you were on, if only the screen changed
     deck.classList.toggle('stacked', stack);
     turn.hidden = !stack;
@@ -525,14 +537,13 @@ layout: default
     }
     deck.style.cssText = '';
 
-    const total = SPREAD_DEG * (n - 1);          // total arc
     const step  = n > 1 ? total / (n - 1) : 0;  // deg per card
     const startDeg = -total / 2;
 
     // Effective horizontal width used
-    const horizStep = CARD_W * (1 - OVERLAP);
     const fanWidth  = horizStep * (n - 1) + CARD_W;
-    const startX    = -fanWidth / 2 + CARD_W / 2;
+    const startX    = -(fanWidth + slide) / 2 + CARD_W / 2;
+    deck.style.setProperty('--slide', `${slide.toFixed(1)}px`);
 
     let maxDown = 0;
 
