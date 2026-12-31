@@ -92,7 +92,7 @@
     const draw = (n, r, until) => {
       let y = r;
       for (const c of n.in) { draw(c, y, n.depth); y += c.rows; }
-      const d = cell(r, n.in.length ? 'do' : n.blank ? 'ing blank' : 'ing', n.text, n.rows, 1); if (n.blank) d.dataset.row = n.blank;
+      const d = cell(r, n.in.length ? 'do' : n.blank ? 'ing blank' : 'ing', n.in.length ? '' : n.text, n.rows, 1); if (n.in.length) { const t = el('span', '', n.text); t.style.setProperty('--rows', n.rows); d.append(t); } // a phone turns this on its side if (n.blank) d.dataset.row = n.blank;
       if (until - n.depth > 1) cell(r, 'gap', '', n.rows, until - n.depth - 1);
     };
     let y = 0; for (const n of roots) { draw(n, y, cols + 1); y += n.rows; }
@@ -235,10 +235,6 @@
   const how = r => { const t = r.rule === 'always' ? '' : r.rule === 'share' ? 'pick any' : r.rule; return r.optional ? `Optional, ${t}` : t && t[0].toUpperCase() + t.slice(1); };
   const says = (r, info) => [how(r), info && r.rule === 'share' ? `${info} in total` : info].filter(Boolean).join(', ');
   const label = r => { const d = el('div', 'rc-label'); d.append(el('b', '', (r.no ? r.no + '. ' : '') + r.name)); const t = says(r, written(r)); if (t) d.append(el('span', '', t)); if (r.only) d.append(el('em', '', r.only)); return d; };
-  const wide = matchMedia('(min-width: 641px)'), foldAll = el('button', 'rc-foldall'); foldAll.type = 'button';
-  const folding = () => rows.filter(r => r.fold), anyOpen = () => folding().some(r => r.el.classList.contains('open'));
-  foldAll.show = () => { foldAll.textContent = anyOpen() ? 'Fold all' : 'Open all'; }; foldAll.onclick = () => { const on = !anyOpen(); for (const r of folding()) { r.touched = true; r.open(on); } };
-  wide.addEventListener('change', () => { for (const r of folding()) if (!r.touched) r.open(wide.matches); }); // turning the phone leaves the ones you set alone
   const chart = live => rows.map(r => {
     const row = el('div', 'rc-row ' + (r.optional ? 'optional' : '')), n = r.opts.length;
     const opts = el('div', 'rc-opts' + (n === 1 || !n ? ' one' : n === 2 || (n === 4 && !r.opts[3].own && low(r.opts[3].name) !== 'my own') ? ' two' : ''));
@@ -260,13 +256,28 @@
     if (live) r.el = row;
     let right = opts; if (live && n && (r.total || free(r))) { right = el('div'); r.meter = el('div', 'rc-share'); right.append(opts, r.meter); }
     const l = label(r); if (!n) l.querySelector('span')?.remove(); else if (live) r.says = l.querySelector('span'); row.append(l, right);
-    // each row folds up like a drop-down that shows what is picked: they start open on a wide screen, folded on a phone
-    if (live && n) { const f = el('button', 'rc-fold'); f.type = 'button'; r.fold = f; f.append(el('b', '', (r.no ? r.no + '. ' : '') + r.name), el('span')); row.prepend(f); row.classList.add('folds');
-      const shut = el('button', 'rc-shut', '▾'); shut.type = 'button'; shut.setAttribute('aria-label', `Fold up ${r.name}`); shut.setAttribute('aria-expanded', 'true'); l.append(shut);
-      r.open = on => { row.classList.toggle('open', on); f.setAttribute('aria-expanded', on); foldAll.show?.(); };
-      const flip = () => { const on = !row.classList.contains('open'); r.touched = true; r.open(on); (on && wide.matches ? shut : f).focus({ preventScroll: true }); }; f.onclick = shut.onclick = flip; r.open(wide.matches); }
     return row;
   });
+
+  /** One row at a time: a menu of every row and what is picked in it, and arrows to the row before and after. */
+  function builder(els) {
+    const box = el('div', 'rc-builder'), menu = el('nav', 'rc-menu'), panel = el('div', 'rc-panel'); menu.setAttribute('aria-label', 'Parts of the recipe');
+    const go = at => {
+      rows.forEach((r, i) => { r.el.hidden = i !== at; i === at ? r.tab.setAttribute('aria-current', 'true') : r.tab.removeAttribute('aria-current'); });
+      const t = rows[at].tab; menu.scrollTo({ left: t.offsetLeft - (menu.clientWidth - t.offsetWidth) / 2 }); // on a phone the menu is a strip
+      const nav = parseFloat(getComputedStyle(box).scrollMarginTop) || 0, top = box.getBoundingClientRect().top; if (top < nav) scrollBy(0, top - nav); // from far down a long row, back to the start of the next one
+    };
+    rows.forEach((r, i) => {
+      const t = r.tab = el('button', r.optional ? 'optional' : ''); t.type = 'button'; t.append(el('b', '', (r.no ? r.no + '. ' : '') + r.name), el('span')); t.onclick = () => go(i); menu.append(t);
+      const turn = el('div', 'rc-turn');
+      for (const [to, sign, word] of [[i - 1, '‹', 'Back'], [i + 1, '›', 'Next']]) {
+        const b = el('button', '', sign), next = rows[to]; b.type = 'button'; b.disabled = !next; b.setAttribute('aria-label', next ? `${word}: ${next.name}` : word);
+        b.onclick = () => { go(to); const same = next.el.querySelectorAll('.rc-turn button'), k = to > i ? 1 : 0; (same[k].disabled ? same[1 - k] : same[k]).focus({ preventScroll: true }); }; turn.append(b);
+      }
+      r.el.querySelector('.rc-label').append(turn);
+    });
+    panel.append(...els); box.append(menu, panel); go(0); return box;
+  }
 
   /** Under a shared row: how much is used, and an amount for each box you can step, type or convert. */
   function paintMeter(r) {
@@ -373,7 +384,7 @@
     for (const r of rows) if (r.meter) (r.total ? paintMeter : paintEach)(r);
     for (const r of rows) for (const o of r.opts) { if (o.own) { if (!r.on.has(o)) o.input.value = o.name = ''; } else o.btn.setAttribute('aria-pressed', r.on.has(o)); }
     for (const r of rows) r.el?.classList.toggle('idle', idle(r));
-    for (const r of rows) if (r.fold) r.fold.lastChild.textContent = [...r.on].map(o => o.name).join(', ') || (idle(r) ? r.only : r.optional ? 'Optional' : r.rule === 'pick any' || r.rule === 'share' ? 'Pick any' : 'Pick one');
+    for (const r of rows) if (r.tab) { const on = [...r.on].map(o => o.name).join(', '); r.tab.classList.toggle('has', !!on); r.tab.classList.toggle('idle', idle(r)); r.tab.lastChild.textContent = on || (!r.opts.length ? amountOf(r).text : idle(r) ? r.only : r.optional ? 'Optional' : r.rule === 'pick any' || r.rule === 'share' ? 'Pick any' : 'Pick one'); }
     bar?.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.n === name));
     const todo = rows.filter(r => r.rule === 'pick one' && !r.optional && !r.on.size && !idle(r));
     if (made1) made1.show();
@@ -409,7 +420,7 @@
         start(); name = c.name; for (const i of c.items) { const f = find(i); if (!f) { extra.push(i); continue; } if (f[0].rule === 'pick one') f[0].on.clear(); f[0].on.add(f[1]); if (f[2] && !f[0].total) f[1].mine = f[1].preset = { text: f[2], at: 1 }; else if (f[2]) { const a = Amounts.read(f[2]), w = worth(f[0], f[1]); if (a && w[a.kind]) { f[1].set = a.value * w[a.kind] * times; if (a.show !== f[0].total.show) f[1].show = a.show; } } } paint(); }; bar.append(b); }
       tool.append(bar);
     }
-    made1 = maker(() => paint()); const boxes = chart(true); if (folding().length > 1) made1.append(foldAll); tool.append(made1, ...boxes);
+    made1 = maker(() => paint()); const boxes = chart(true); tool.append(made1, ...(rows.length > 1 ? [builder(boxes)] : boxes));
     if (rows.some(r => r.opts.some(o => o.first))) { const k = el('p', 'rc-key'); k.append(el('i'), 'Shaded boxes need something done first'); tool.append(k); }
     mine = el('section', 'rc-mine'); tool.append(mine);
     ch.at.replaceWith(tool); co?.at.remove(); st?.at.remove(); paint();
