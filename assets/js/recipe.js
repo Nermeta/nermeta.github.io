@@ -14,6 +14,7 @@
  *   ~~~ combinations   one per line       "Mint chip: Cream cheese, White sugar, Spinach, mint"
  *                      In a shared row an amount can go first: "2 tbsp Carrots". Boxes without one split what is left.
  *                      In a (pick any) row too, where boxes without one stay as the recipe has them.
+ *                      "Mint chip (4/5): ..." is how it was rated, out of 5.
  *   ~~~ steps          a nested list with the last step first; it is drawn as ingredients that merge.
  *                      {Sweetener} stands for what is picked in that row, {Anything else} for a combination's extras. {Butter} is one box:
  *                      it goes there when picked, and the rest of its row goes where the row does. A step of only boxes shades them, "melt first".
@@ -114,7 +115,7 @@
     rows.push({ name: r[1].trim(), rule, optional, method, info: r[3] || '', opts: [], on: new Set(), total: rule === 'share' ? Amounts.limit(r[3]) : null });
   }
   let step = 0; for (const r of rows) if (!r.optional) r.no = ++step;
-  if (co) for (const l of co.lines) { const i = l.indexOf(':'); combos.push({ name: l.slice(0, i).trim(), items: l.slice(i + 1).split(',').map(s => s.trim()).filter(Boolean) }); }
+  if (co) for (const l of co.lines) { const i = l.indexOf(':'); const r = l.slice(0, i).match(/^(.*?)\s*\(([1-5])\/5\)\s*$/); combos.push({ name: r ? r[1].trim() : l.slice(0, i).trim(), rating: r ? +r[2] : 0, items: l.slice(i + 1).split(',').map(s => s.trim()).filter(Boolean) }); }
   // an item in a combination is one of the boxes if the name matches, or if exactly one box starts with it
   const free = r => r.rule === 'pick any' && !r.method; // each box has an amount of its own, which can be changed
   const find = item => {
@@ -368,6 +369,8 @@
     return box;
   }
 
+  /** "★★★★☆" for a combination as it was rated. One you changed is yours, so it has none. */
+  const stars = n => '★'.repeat(n) + '☆'.repeat(5 - n), rated = () => (combos.find(c => c.name === name) || {}).rating || 0;
   let mine, bar, made1;
   // changing a combination makes it yours
   const mark = () => { if (name && !name.startsWith('My ')) name = `My ${low(name)}`; };
@@ -390,6 +393,7 @@
     if (made1) made1.show();
     const was = mine.contains(document.activeElement) ? document.activeElement.dataset.k : null;
     mine.replaceChildren(el('h2', '', name || `Your ${low(title)}`));
+    if (rated()) { const p = el('p', 'rc-rated'), s = el('span', '', stars(rated())); s.setAttribute('aria-hidden', 'true'); p.append(s, ` Rated ${rated()} out of 5`); mine.append(p); }
     mine.append(st ? scroller(merge()) : list(''));
     if (todo.length) mine.append(el('p', 'rc-todo', 'Still to pick: ' + todo.map(r => low(r.name)).join(', ')));
     const adj = adjuster(); if (adj) mine.append(adj);
@@ -404,10 +408,10 @@
     let main;
     if (st) { main = merge(); main.querySelectorAll('.blank').forEach(d => d.textContent = d.dataset.row + ': ______________'); }
     else { main = list('list'); for (const r of rows.filter(r => r.rule === 'pick one' && !r.optional && !r.on.size && !idle(r))) main.append(el('li', '', `${r.name}: ______________________`)); }
-    go(el('h1', '', name || title), el('p', '', [name ? title : '', made()].filter(Boolean).join(' · ')), main, ...method());
+    go(el('h1', '', name || title), el('p', '', [name ? title : '', rated() ? stars(rated()) : '', made()].filter(Boolean).join(' · ')), main, ...method());
   }
   function printAll() {
-    const pairs = el('div', 'pairs'); for (const c of combos) { const d = el('div'); d.append(el('b', '', c.name), el('br'), c.items.join(', ')); pairs.append(d); }
+    const pairs = el('div', 'pairs'); for (const c of combos) { const d = el('div'); d.append(el('b', '', c.name + (c.rating ? ` ${stars(c.rating)}` : '')), el('br'), c.items.join(', ')); pairs.append(d); }
     go(el('h1', '', title), el('p', '', 'Each row says how many boxes to pick. Dashed rows are optional.' + (rows.some(r => r.opts.some(o => o.first)) ? ' Shaded boxes need something done first.' : '') + (made() ? ` ${made()}.` : '')), ...chart(false), ...(combos.length ? [el('h2', '', 'Combinations to try'), pairs] : []), ...method());
   }
 
@@ -416,7 +420,7 @@
     const tool = el('div', 'rc-tool');
     if (combos.length) {
       bar = el('div', 'rc-combos'); bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'Combinations');
-      for (const c of [{ name: '', items: [] }, ...combos]) { const b = el('button', '', c.name || 'Build my own'); b.type = 'button'; b.dataset.n = c.name; b.onclick = () => {
+      for (const c of [{ name: '', items: [] }, ...combos]) { const b = el('button', '', c.name || 'Build my own'); b.type = 'button'; b.dataset.n = c.name; if (c.rating) { const s = el('small', '', `★ ${c.rating}`); s.setAttribute('role', 'img'); s.setAttribute('aria-label', `rated ${c.rating} out of 5`); b.append(' ', s); } b.onclick = () => {
         start(); name = c.name; for (const i of c.items) { const f = find(i); if (!f) { extra.push(i); continue; } if (f[0].rule === 'pick one') f[0].on.clear(); f[0].on.add(f[1]); if (f[2] && !f[0].total) f[1].mine = f[1].preset = { text: f[2], at: 1 }; else if (f[2]) { const a = Amounts.read(f[2]), w = worth(f[0], f[1]); if (a && w[a.kind]) { f[1].set = a.value * w[a.kind] * times; if (a.show !== f[0].total.show) f[1].show = a.show; } } } paint(); }; bar.append(b); }
       tool.append(bar);
     }
