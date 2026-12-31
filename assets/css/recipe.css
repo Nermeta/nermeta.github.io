@@ -79,7 +79,8 @@ button.rc-opt:hover { border-color: var(--lit); }
 
 .rc-print { display: none; }
 /* one row at a time, next to a menu of them all */
-.rc-builder { display: grid; grid-template-columns: 15rem minmax(0, 1fr); border: 1px solid var(--line); border-radius: 12px; background: #120f19; overflow: hidden; }
+.rc-builder { display: grid; grid-template-columns: 15rem minmax(0, 1fr); border: 1px solid var(--line); border-radius: 12px; background: #120f19; scroll-margin-top: calc(var(--nav-height) + .5rem); }
+.rc-down { display: none; }
 .rc-menu { position: relative; display: flex; flex-direction: column; gap: 2px; padding: .5rem; border-right: 1px solid var(--line); }
 .rc-menu button { display: flex; flex-direction: column; justify-content: center; min-height: 52px; padding: .4rem .75rem; border: 0; border-radius: 8px; background: none; text-align: left; line-height: 1.35; }
 .rc-menu span { font-size: .88rem; color: #b3a8c6; } .rc-menu .has span { color: var(--lit); }
@@ -95,13 +96,26 @@ button.rc-opt:hover { border-color: var(--lit); }
 .rc-panel .rc-opt { min-height: 48px; padding: .45rem .7rem; }
 @media (max-width: 640px) {
   .rc-row { grid-template-columns: minmax(0, 1fr); margin-bottom: .5rem; }
-  .rc-builder { grid-template-columns: minmax(0, 1fr); }
-  .rc-menu { flex-direction: row; overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--line); }
-  .rc-menu button { flex: none; max-width: 11rem; } .rc-menu :is(b, span) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .rc-panel { padding: .75rem; } .rc-panel .rc-opts { grid-template-columns: 1fr 1fr; }
-  .rc-amt { grid-template-columns: 2.6rem minmax(0, 1fr) 2.6rem auto; } .rc-amt b { grid-column: 1 / -1; }
+  /* a phone gets the whole width, one ingredient to a line, and the row's name and arrows stay in view */
+  .rc-combos { flex-wrap: nowrap; overflow-x: auto; margin-inline: -1.25rem; padding: 3px 1.25rem; scrollbar-width: none; } .rc-combos button { flex: none; }
+  .rc-builder { grid-template-columns: minmax(0, 1fr); margin-inline: -1.25rem; border-width: 1px 0; border-radius: 0; scroll-margin-top: var(--nav-height); }
+  .rc-menu { flex-direction: row; gap: .4rem; overflow-x: auto; padding: .75rem 1.25rem; border-right: 0; border-bottom: 1px solid var(--line); scrollbar-width: none; }
+  .rc-menu button { flex: none; min-height: 44px; padding: 0 .9rem; border: 1px solid var(--line); border-radius: 999px; } .rc-menu span { display: none; }
+  .rc-menu .has b::after { content: ' ✓'; color: var(--lit); } .rc-menu [aria-current] b::after { color: #fff; }
+  .rc-panel { padding: 0 1.25rem 1.25rem; min-height: 0; }
+  .rc-panel .rc-row .rc-label { position: sticky; top: var(--nav-height); z-index: 2; margin: 0 -1.25rem; padding: .7rem 1.25rem; background: #120f19; border-radius: 0; }
+  .rc-panel .rc-opts { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .rc-panel .rc-opt { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 1rem; min-height: 52px; padding: .5rem .75rem; border: 0; border-bottom: 1px solid #3a2333; border-radius: 0; }
+  .rc-panel .rc-opt:not(.prep, [aria-pressed=true]) { background: none; } .rc-panel .rc-opt[aria-pressed=true] { border-radius: 8px; border-color: transparent; }
+  .rc-panel .rc-own { flex-wrap: nowrap; }
+  .rc-amt { grid-template-columns: 2.75rem minmax(0, 1fr) 2.75rem; padding: .6rem 0; } .rc-amt b { grid-column: 1 / -1; } .rc-amt select { grid-column: 1 / -1; }
+  .rc-amt button, .rc-amt input, .rc-amt select { height: 2.75rem; }
   .rc-adjust .rc-amt, .rc-amt.each { grid-template-columns: 2.6rem minmax(0, 1fr) 2.6rem; }
-  .rc-mine { padding: 1rem; }
+  .rc-mine { padding: 1.25rem; margin-inline: -1.25rem; border-radius: 0; }
+  .rc-mine .rc-down, .rc-body .rc-down { display: block; list-style: none; margin: 0; padding: 0; } .rc-down + .rc-scroll { display: none; }
+  .rc-down > li { padding: .8rem 0; border-top: 1px solid var(--line); } .rc-down b { color: var(--lit); font-size: 1.05rem; }
+  .rc-down ul { margin: .3rem 0 0; padding-left: 1.2rem; } .rc-down .from { color: #b3a8c6; } .rc-down .blank { color: #ffd27a; }
+  .rc-acts button { flex: 1 1 100%; }
   .rc-steps { font-size: .9rem; min-width: 480px; }
   .rc-label { flex-direction: row; justify-content: space-between; align-items: baseline; padding: .55rem .75rem; }
   .rc-opts > *, .rc-opts.two > * { grid-column: span 3; }

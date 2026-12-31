@@ -101,7 +101,21 @@
     for (const c of trs) t.insertRow().append(...c);
     return t;
   };
-  const scroller = t => { const b = el('div', 'rc-scroll'); b.append(t); return b; };
+  /** The same steps from top to bottom, for a phone, where the table is too wide. */
+  const down = () => {
+    const ol = el('ol', 'rc-down'); for (const p of pre) ol.append(el('li', 'pre', p));
+    const item = (ul, n) => { const li = el('li', n.blank ? 'blank' : '', n.text); ul.append(li); };
+    const walk = n => { // its own steps first
+      const before = n.in.filter(c => c.in.length).map(walk), li = el('li'), ul = el('ul'); li.append(el('b', '', n.text), ul);
+      for (const c of n.in) if (!c.in.length) item(ul, c);
+      for (const b of before) ul.append(el('li', 'from', `what you made in “${b}”`));
+      ol.append(li); return n.text;
+    };
+    const roots = fill(), loose = roots.filter(n => !n.in.length); roots.filter(n => n.in.length).forEach(walk);
+    if (loose.length) { const li = el('li'), ul = el('ul'); loose.forEach(n => item(ul, n)); li.append(ul); ol.append(li); }
+    return ol;
+  };
+  const steps = () => { const f = document.createDocumentFragment(), b = el('div', 'rc-scroll'); b.append(merge()); f.append(down(), b); return f; };
 
   /* ---- choices: rows of boxes ---- */
   const ch = block('choices'), co = block('combinations');
@@ -265,6 +279,7 @@
     const go = at => {
       rows.forEach((r, i) => { r.el.hidden = i !== at; i === at ? r.tab.setAttribute('aria-current', 'true') : r.tab.removeAttribute('aria-current'); });
       const t = rows[at].tab; menu.scrollTo({ left: t.offsetLeft - (menu.clientWidth - t.offsetWidth) / 2 }); // on a phone the menu is a strip
+      const nav = parseFloat(getComputedStyle(box).scrollMarginTop) || 0, top = box.getBoundingClientRect().top; if (top < nav) scrollBy(0, top - nav); // from far down a long row, back to the start of the next one
     };
     rows.forEach((r, i) => {
       const t = r.tab = el('button', r.optional ? 'optional' : ''); t.type = 'button'; t.append(el('b', '', (r.no ? r.no + '. ' : '') + r.name), el('span')); t.onclick = () => go(i); menu.append(t);
@@ -389,7 +404,7 @@
     if (made1) made1.show();
     const was = mine.contains(document.activeElement) ? document.activeElement.dataset.k : null;
     mine.replaceChildren(el('h2', '', name || `Your ${low(title)}`));
-    mine.append(st ? scroller(merge()) : list(''));
+    mine.append(st ? steps() : list(''));
     if (todo.length) mine.append(el('p', 'rc-todo', 'Still to pick: ' + todo.map(r => low(r.name)).join(', ')));
     const adj = adjuster(); if (adj) mine.append(adj);
     if (was) { const f = mine.querySelector(`[data-k="${was}"]`); if (f && !f.disabled) f.focus(); }
@@ -424,7 +439,7 @@
     mine = el('section', 'rc-mine'); tool.append(mine);
     ch.at.replaceWith(tool); co?.at.remove(); st?.at.remove(); paint();
   } else {
-    if (st) { const at = el('div'), draw = () => at.replaceChildren(scroller(merge())); st.at.replaceWith(maker(draw), at); draw(); }
+    if (st) { const at = el('div'), draw = () => at.replaceChildren(steps()); st.at.replaceWith(maker(draw), at); draw(); }
     const acts = el('div', 'rc-acts rc-tool'), a = el('button', 'main', 'Print'); a.onclick = () => go(el('h1', '', title), ...(made() ? [el('p', '', made())] : []), ...method()); acts.append(a); body.append(acts);
   }
   // printing from the browser's own menu works too
