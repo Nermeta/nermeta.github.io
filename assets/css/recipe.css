@@ -18,6 +18,9 @@
 .rc-combos button { min-height: 42px; padding: 0 1rem; border-radius: 999px; border: 1px solid var(--line); background: none; font-weight: 600; }
 .rc-combos button[aria-pressed=true] { background: var(--deep); border-color: var(--lit); color: #fff; }
 
+.rc-combos small { margin-left: .25rem; font-size: .85rem; color: #ffd27a; white-space: nowrap; } .rc-combos [aria-pressed=true] small { color: #ffe9bd; }
+.rc-rated { margin: 0 0 .75rem; color: #cfc6de; font-size: .9rem; } .rc-rated span { color: #ffd27a; font-size: 1.1rem; letter-spacing: .08em; }
+
 .rc-row { display: grid; grid-template-columns: 9rem 1fr; gap: .5rem; margin-bottom: .75rem; }
 .rc-label { background: var(--deep); color: #fff; border-radius: 8px; padding: .75rem; display: flex; flex-direction: column; justify-content: center; line-height: 1.3; }
 .rc-label b { font-size: 1.08rem; }
